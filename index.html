@@ -95,6 +95,14 @@ button{cursor:pointer}
 .owner b{color:var(--ink)}
 .icon-btn{flex:0 0 auto;width:44px;height:44px;border-radius:12px;border:0;background:transparent;font-size:20px;line-height:1}
 .top .icon-btn{margin-inline-start:auto}
+.syncchip{flex:0 0 auto;margin-inline-start:auto;border:0;background:var(--fill);color:var(--muted);border-radius:999px;height:32px;padding:0 11px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.syncchip.ok{color:var(--ok)} .syncchip.warn{color:var(--warn)} .syncchip.bad{background:var(--warn-soft);color:var(--danger)}
+.top .syncchip:not([hidden]) ~ .icon-btn{margin-inline-start:0}
+.syqr{width:min(240px,70vw);margin:6px auto 4px;background:#fff;border-radius:14px;padding:10px}
+.syqr svg{display:block;width:100%;height:auto}
+.systat{font-weight:700;margin:2px 0 8px} .systat.ok{color:var(--ok)} .systat.bad{color:var(--danger)}
+.sub.center{text-align:center} .syexp{font-weight:700;color:var(--ink)} .sub.small{font-size:13px}
+.btn.wide{width:100%;margin-top:4px}
 .icon-btn.soft{background:var(--fill);font-size:18px}
 .icon-btn.soft[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .tiles{display:flex;gap:8px}
@@ -388,6 +396,7 @@ body.single #pWhoF{display:none}
   <header class="top">
     <h1>Packing</h1>
     <button class="owner" id="ownerBtn" type="button"></button>
+    <button class="syncchip" id="syncChip" type="button" hidden aria-label="מצב הסנכרון"></button>
     <button class="icon-btn" id="menuBtn" type="button" aria-label="הגדרות">☰</button>
   </header>
 </div>
@@ -500,6 +509,39 @@ body.single #pWhoF{display:none}
   </div>
 </dialog>
 
+<!-- online sync -->
+<dialog id="syncDlg">
+  <div class="dlg">
+    <div class="dhead"><h2>🔗 סנכרון אונליין</h2><button class="xbtn" type="button" id="syX" aria-label="סגירה">✕</button></div>
+    <div id="syOff">
+      <p class="sub">שני הטלפונים מתעדכנים זה מזה תוך שנייה, כל עוד האפליקציה פתוחה. כשאין קליטה הכל ממשיך לעבוד, והשינויים נשלחים כשהחיבור חוזר.</p>
+      <p class="sub">🔒 הרשימה מוצפנת בטלפון לפני שהיא יוצאת ממנו. המפתח נמצא רק בטלפונים ובקישור שתשלחו — השרת לא יכול לקרוא אותה.</p>
+      <label class="f" id="syNoServer" hidden><span>כתובת שרת הסנכרון — פעם אחת, רק בטלפון הראשון</span>
+        <input type="url" id="syUrl" dir="ltr" placeholder="https://packing-sync.….workers.dev" autocomplete="off" spellcheck="false"></label>
+      <button class="btn main wide" type="button" id="syCreate">יצירת קישור לשני הטלפונים</button>
+    </div>
+    <div id="syOn" hidden>
+      <p class="systat" id="syStat"></p>
+      <div id="syPair">
+        <button class="btn main wide" type="button" id="syInvite">📱 חיבור הטלפון השני</button>
+        <div id="syInv" hidden>
+          <div class="syqr" id="syQr"></div>
+          <p class="sub center syexp" id="syExp"></p>
+          <p class="sub center">בטלפון השני: סורקים את הקוד במצלמה, או פותחים את הקישור מהוואטסאפ.</p>
+          <div class="row"><button class="btn main" type="button" id="syShare">📤 שליחת הקישור</button><button class="btn" type="button" id="syCopy">העתקה</button></div>
+        </div>
+        <p class="sub small">🔒 קישור החיבור עובד פעם אחת בלבד, ורק 10 דקות. אחרי שהטלפון השני מתחבר, רק שני הטלפונים שלכם יכולים לגשת לרשימה — מי שימצא את הקישור אחר כך לא יוכל להיכנס.</p>
+      </div>
+      <div class="menu">
+        <button type="button" id="syNew" hidden><span class="ic">🔗</span><span>יצירת קישור חדש<span class="ds">ואז לשלוח אותו לטלפון השני</span></span></button>
+        <button type="button" id="syRotate"><span class="ic">🔑</span><span>החלפת מפתח<span class="ds">אם טלפון אבד: רק הטלפון הזה נשאר מחובר, ואת השני מחברים מחדש</span></span></button>
+        <button type="button" id="syDisc" class="danger"><span class="ic">⛔</span><span>ניתוק הטלפון הזה<span class="ds">הרשימה נשארת בטלפון, רק בלי עדכונים</span></span></button>
+      </div>
+    </div>
+    <div class="dfoot"><button class="btn" type="button" id="syClose">סגירה</button></div>
+  </div>
+</dialog>
+
 <!-- settings -->
 <dialog id="menuDlg">
   <div class="dlg">
@@ -508,6 +550,7 @@ body.single #pWhoF{display:none}
     <div class="menu">
       <button type="button" data-act="guide"><span class="ic">📖</span><span>מדריך למשתמש<span class="ds">איך עושים כל דבר באפליקציה</span></span></button>
       <div class="sect" id="syncSect">סנכרון עם הטלפון השני</div>
+      <button type="button" data-act="live" id="liveBtn"><span class="ic">🔗</span><span>סנכרון אונליין<span class="ds" id="liveInfo"></span></span></button>
       <button type="button" data-act="share"><span class="ic">📤</span><span>שליחת הרשימה לטלפון השני<span class="ds">בוואטסאפ. בטלפון השני: הגדרות ← קבלת קובץ ← מיזוג</span></span></button>
       <button type="button" data-act="import"><span class="ic">📥</span><span><span id="importLbl">קבלת קובץ</span><span class="ds" id="importDs">מהטלפון השני, או שחזור מגיבוי</span></span></button>
       <button type="button" data-act="download"><span class="ic">💾</span><span>שמירת גיבוי<span class="ds">עותק של הרשימה בתיקיית ההורדות</span></span></button>
@@ -601,7 +644,7 @@ body.single #pWhoF{display:none}
   <div class="dlg">
     <div class="dhead"><h2>📖 מדריך למשתמש</h2><button class="xbtn" type="button" id="gX" aria-label="סגירה">✕</button></div>
     <p class="sub">האפליקציה Packing היא רשימת אריזה לשני אנשים. כל אחד עובד בטלפון שלו, והרשימות מסונכרנות באמצעות קובץ שנשלח בוואטסאפ. האפליקציה פועלת גם ללא חיבור לאינטרנט, והרשימה נשמרת בטלפון בלבד ולא בשום שרת.</p>
-    <div class="guide"><details><summary><span class="gi">🚀</span><span>התחלה</span></summary><div class="gb"><p><b>התקנה:</b> פותחים את הקישור לאפליקציה בדפדפן כרום, ובוחרים ⋮ ← <b>הוספה למסך הבית</b>. מעכשיו האפליקציה נפתחת כמו כל אפליקציה אחרת, גם ללא אינטרנט.</p><p><b>בטלפון הראשון:</b> במסך הפתיחה בוחרים כמה אנשים אורזים (משתמש אחד או שני משתמשים), מקלידים את השמות ומציינים של מי הטלפון.</p><p><b>בטלפון השני:</b> במסך הפתיחה לוחצים על <b>📥 יש כבר רשימה בטלפון השני?</b> וטוענים את הקובץ שנשלח מהטלפון הראשון (ראו ״סנכרון בין שני הטלפונים״). כך שני הטלפונים מתחילים מאותה רשימה.</p></div></details><details><summary><span class="gi">📱</span><span>המסך הראשי</span></summary><div class="gb"><ul><li><b>האריחים בראש המסך</b> – אריח לכל אחד מכם ואריח לכולם יחד. בכל אריח מופיע מספר הפריטים שנותרו לארוז. הקשה על אריח מציגה רק את הפריטים של אותו אדם.</li><li><b>כרטיסי התיקים</b> (כשמוגדרים טרולי או תיק גב) – מספר הפריטים שנותרו לארוז בכל תיק. הקשה על כרטיס מציגה רק את התיק הזה, והקשה נוספת מחזירה לתצוגת כל התיקים.</li><li><b>סמל התיק ליד כל פריט</b> (🧳 מזוודה, <svg class="tro" viewBox="0 0 24 24" aria-hidden="true"><rect x="10" y="1.5" width="4" height="2" rx="1" fill="#d97706"/><rect x="11" y="2" width="2" height="5" fill="#d97706"/><rect x="5.5" y="6.5" width="13" height="13.5" rx="3.2" fill="#f59e0b"/><rect x="8.2" y="9" width="1.8" height="8.5" rx=".9" fill="#fff" opacity=".75"/><rect x="14" y="9" width="1.8" height="8.5" rx=".9" fill="#fff" opacity=".75"/><circle cx="8.6" cy="21.5" r="1.7" fill="#7c4a03"/><circle cx="15.4" cy="21.5" r="1.7" fill="#7c4a03"/></svg> טרולי, 🎒 תיק גב) – מופיע כשמוגדר טרולי או תיק גב, ונשאר גם אחרי שהפריט נארז. כך רואים בגלילה איפה כל פריט נמצא.</li><li><b>המתג ״לארוז | נארז ✓״</b> – מעבר בין מה שעדיין צריך לארוז לבין מה שכבר נארז.</li><li><b>השורה ״מציג:״</b> – מתארת בדיוק מה מוצג כעת, למשל: ״מציג: 12 לארוז במזוודה של דנה״.</li><li><b>הלחצן 🔍</b> – חיפוש לפי שם. <b>הלחצן ⋯</b> – מיון (לפי קטגוריה או לפי א–ת), בחירת תצוגה ובחירה מרובה.</li></ul></div></details><details><summary><span class="gi">➕</span><span>הוספת פריטים</span></summary><div class="gb"><p>מקלידים את שם הפריט בשדה <b>הוספת פריט</b> ולוחצים על מקש האישור במקלדת או על לחצן ההוספה. בזמן ההקלדה מופיעות אפשרויות נוספות:</p><ul><li><b>קטגוריה</b> – נקבעת אוטומטית לפי השם (למשל ״מטען״ ← אלקטרוניקה), ואפשר לשנות אותה.</li><li><b>כמות</b> – בעזרת הלחצנים + ו־−.</li><li><b>כבר ארוז</b> – לפריט שכבר נמצא בתיק.</li><li><b>למזוודה:</b> – של מי הפריט, או <b>שניהם</b> (נוצר פריט נפרד לכל אחד).</li><li><b>לתוך:</b> – באיזה תיק (מזוודה, טרולי או תיק גב), כשמוגדר יותר מתיק אחד.</li></ul><p class="gtip">💡 אם הפריט כבר קיים באותו תיק, תופיע אזהרה עם הלחצן <b>הסר</b>. אם פריט באותו שם הוסתר מהנסיעה, הוא פשוט יחזור לרשימה.</p></div></details><details><summary><span class="gi">✅</span><span>אריזה</span></summary><div class="gb"><p>הקשה על הריבוע שליד הפריט מסמנת אותו כארוז. השורה נשארת במקומה עד שמחליפים תצוגה, כדי שאפשר יהיה לתקן הקשה שגויה. הקשה נוספת מבטלת את הסימון.</p><p>כדי לראות מה כבר נארז, עוברים לתצוגה <b>נארז ✓</b>.</p></div></details><details><summary><span class="gi">✏️</span><span>עריכת פריט</span></summary><div class="gb"><p>הקשה על שם הפריט או על <b>⋯</b> שבשורה פותחת את חלון העריכה:</p><ul><li>שינוי השם, הקטגוריה והכמות.</li><li><b>של מי ובאיזה תיק</b> – העברה לאדם אחר או לתיק אחר מבטלת את הסימון ״ארוז״, כי צריך לארוז את הפריט במקומו החדש.</li><li><b>➕ להוסיף גם למזוודה של…</b> – יצירת עותק אצל האדם השני.</li><li><b>🙈 לא לנסיעה הזו</b> – הסתרת הפריט בלי למחוק אותו (פרטים בהמשך).</li><li><b>מחיקת הפריט</b> – מתבצעת לאחר אישור, ומיד לאחריה מופיע הלחצן <b>בטל</b>.</li></ul></div></details><details><summary><span class="gi">🎒</span><span>תיקים: טרולי ותיק גב</span></summary><div class="gb"><p>בהגדרות ☰ ← <b>🎒 תיקים</b> אפשר להוסיף לכל אחד טרולי, תיק גב או שניהם, או <b>טרולי אחד משותף לשניים</b>. את המזוודה הראשית אין צורך להגדיר.</p><ul><li>לאחר בחירת כרטיס של תיק, פריטים חדשים נכנסים לתוכו.</li><li>בטרולי המשותף: מהאריח של כולם רואים את כל תכולת הטרולי, ומהאריח של אדם מסוים רואים רק את הפריטים שלו.</li><li>בהסרת תיק שיש בו פריטים, האפליקציה תבקש אישור והפריטים יועברו למזוודה.</li></ul></div></details><details><summary><span class="gi">🔀</span><span>בחירה מרובה: העברה והסתרה</span></summary><div class="gb"><p><b>לחיצה ארוכה</b> על פריט (או ⋯ ← <b>בחירה מרובה</b>) פותחת מצב בחירה. מסמנים כמה פריטים, ואז אפשר:</p><ul><li><b>🔀 העברה</b> – לתיק אחר או לאדם אחר, למשל ארבעה פריטים מהמזוודה לטרולי. פריטים שכבר נארזו יסומנו כלא ארוזים.</li><li><b>🙈 לא לנסיעה הזו</b> – הסתרת הפריטים שנבחרו (רק פריטים שעדיין לא נארזו).</li><li><b>בחירת הכל</b> – בחירת כל מה שמוצג כעת. <b>ביטול</b> – יציאה ממצב הבחירה.</li></ul><p class="gtip">💡 את משך הלחיצה הארוכה אפשר לכוונן בהגדרות ☰, בין חצי שנייה לשנייה.</p></div></details><details><summary><span class="gi">🙈</span><span>לא לנסיעה הזו</span></summary><div class="gb"><p>אין צורך למחוק פריטים שלא נחוצים הפעם (למשל בגד ים בנסיעת חורף): מסתירים אותם, והם נשמרים לנסיעה הבאה.</p><p>הפריטים המוסתרים מופיעים בתחתית הרשימה, תחת <b>🙈 לא בנסיעה הזו</b>. משם אפשר להחזיר פריט אחד או את כולם.</p></div></details><details><summary><span class="gi">🔄</span><span>סנכרון בין שני הטלפונים</span></summary><div class="gb"><p>אין שרת: מעבירים את הרשימה באמצעות קובץ.</p><ol><li>בטלפון שבו נעשו השינויים: ☰ ← <b>📤 שליחת הרשימה לטלפון השני</b> ← בוחרים את השיחה בוואטסאפ.</li><li>בטלפון השני: שומרים את הקובץ מהוואטסאפ, ואז ☰ ← <b>📥 קבלת קובץ</b> ← בוחרים את הקובץ ← <b>מיזוג (מומלץ)</b>.</li><li>כדי ששני הטלפונים יהיו זהים, שולחים קובץ גם בכיוון ההפוך.</li></ol><p><b>מה קורה במיזוג:</b> פריטים חדשים נוספים, ולכל פרט (שם, כמות, תיק, ארוז וכדומה) נשמר השינוי האחרון שנעשה בו, בלי קשר לטלפון שבו נעשה. גם מחיקות עוברות. מיזוג לעולם אינו מוחק את הרשימה שבטלפון.</p><p class="gtip">💡 חשוב ששני הטלפונים יהיו באותה גרסה. מספר הגרסה מופיע בתחתית מסך ההגדרות.</p></div></details><details><summary><span class="gi">🙋</span><span>רק הפריטים שלי בטלפון הזה</span></summary><div class="gb"><p>בהגדרות ☰ ← <b>🙋 רק הפריטים שלי בטלפון הזה</b> – הטלפון מציג רק את הפריטים, האריח והתיקים שלך. הפריטים של האדם השני אינם נמחקים: הם רק אינם מוצגים, והסנכרון ממשיך כרגיל.</p><p>כשההגדרה פעילה, גם ״איפוס לנסיעה הבאה״ ו״מחיקת כל הפריטים״ חלים רק על הפריטים שלך. כדי לראות שוב את הפריטים של שניכם, מבטלים את הסימון.</p></div></details><details><summary><span class="gi">📝</span><span>ייבוא מ־Google Keep</span></summary><div class="gb"><p>באפליקציה Google Keep: פותחים את הפתק ← ⋮ ← <b>שליחה</b> ← <b>העתקה ללוח</b>. באפליקציה: ☰ ← <b>📝 ייבוא רשימה מ-Google Keep</b> ← מדביקים את הרשימה (או בוחרים קובץ txt).</p><ul><li>כל שורה היא פריט. ״3 חולצות״ או ״חולצה x3״ נקלטים ככמות.</li><li>בוחרים לאיזו מזוודה לייבא (או לשניהם) ולוחצים על <b>ייבוא</b>.</li><li>אפשר לדלג על שורת הכותרת של הפתק ועל פריטים שכבר קיימים, ולסמן כ״ארוז״ פריטים שסומנו ✓ ב־Keep.</li><li>הקטגוריה נקבעת אוטומטית לפי השם, ואפשר לתקן אותה אחר כך בחלון העריכה.</li></ul></div></details><details><summary><span class="gi">🖨️</span><span>הדפסה ושמירה כ־PDF</span></summary><div class="gb"><p>בוחרים בהגדרות ☰ ← <b>🖨️ הדפסת הרשימה</b>, ושם מציינים את מי להדפיס, אם להדפיס את כל הפריטים או רק את מה שלא נארז, ואת סדר הפריטים. במסך ההדפסה של הטלפון בוחרים מדפסת או <b>שמירה כ־PDF</b>.</p><p>כל מזוודה מודפסת בעמוד נפרד, והטרולי המשותף בעמוד משלו.</p></div></details><details><summary><span class="gi">🧳</span><span>איפוס לנסיעה הבאה</span></summary><div class="gb"><p>בבחירה בהגדרות ☰ ← <b>🔄 איפוס לנסיעה הבאה</b>, כל הפריטים חוזרים למצב ״לא ארוז״, והפריטים שהוסתרו חוזרים לרשימה. השיוך לאנשים ולתיקים נשמר. אפשר לבטל את האיפוס מיד לאחר מכן.</p></div></details><details><summary><span class="gi">💾</span><span>גיבוי, שחזור ומחיקה</span></summary><div class="gb"><ul><li><b>💾 שמירת גיבוי</b> – עותק של הרשימה נשמר בתיקיית ההורדות.</li><li><b>שחזור מגיבוי</b> – ☰ ← 📥 קבלת קובץ ← <b>שחזור מגיבוי (החלפת הכל)</b>. הפעולה מחליפה את כל הרשימה בתוכן הקובץ, ואפשר לבטל אותה מיד לאחר מכן. לסנכרון רגיל משתמשים תמיד ב<b>מיזוג</b>.</li><li><b>🗑 מחיקת כל הפריטים</b> – נמצאת באזור המסוכן. המחיקה עוברת לטלפון השני בסנכרון הבא.</li></ul></div></details><details><summary><span class="gi">⚙️</span><span>הגדרות נוספות</span></summary><div class="gb"><ul><li><b>👥 משתמשים</b> – שינוי שמות, מעבר בין משתמש אחד לשני משתמשים, וקביעה של מי הטלפון.</li><li><b>🌗 ערכת צבעים</b> – בהירה, כהה, או לפי השעה (יום / לילה).</li><li><b>👆 לחיצה ארוכה לבחירה מרובה</b> – כמה זמן צריך להחזיק את האצבע עד שנפתח מצב הבחירה.</li></ul></div></details><details><summary><span class="gi">❓</span><span>שאלות נפוצות</span></summary><div class="gb"><ul><li><b>פריט נעלם?</b> בדקו את התצוגה <b>נארז ✓</b>, את הרשימה <b>🙈 לא בנסיעה הזו</b> בתחתית המסך, וודאו שלא נבחר אריח או כרטיס תיק אחר. גם החיפוש 🔍 מציין אם הפריט נמצא בתיק אחר.</li><li><b>המספרים לא מסתדרים?</b> השורה ״מציג:״ מראה בדיוק מה נספר. סכום המספרים בכרטיסי התיקים של אדם שווה למספר שבאריח שלו.</li><li><b>אחרי מיזוג משהו לא התעדכן?</b> ודאו ששני הטלפונים באותה גרסה ושבחרתם בקובץ האחרון שנשלח.</li><li><b>משהו נמחק בטעות?</b> מיד לאחר כל פעולה מופיע הלחצן <b>בטל</b> בתחתית המסך.</li></ul></div></details></div>
+    <div class="guide"><details><summary><span class="gi">🚀</span><span>התחלה</span></summary><div class="gb"><p><b>התקנה:</b> פותחים את הקישור לאפליקציה בדפדפן כרום, ובוחרים ⋮ ← <b>הוספה למסך הבית</b>. מעכשיו האפליקציה נפתחת כמו כל אפליקציה אחרת, גם ללא אינטרנט.</p><p><b>בטלפון הראשון:</b> במסך הפתיחה בוחרים כמה אנשים אורזים (משתמש אחד או שני משתמשים), מקלידים את השמות ומציינים של מי הטלפון.</p><p><b>בטלפון השני:</b> במסך הפתיחה לוחצים על <b>📥 יש כבר רשימה בטלפון השני?</b> וטוענים את הקובץ שנשלח מהטלפון הראשון (ראו ״סנכרון בין שני הטלפונים״). כך שני הטלפונים מתחילים מאותה רשימה.</p></div></details><details><summary><span class="gi">📱</span><span>המסך הראשי</span></summary><div class="gb"><ul><li><b>האריחים בראש המסך</b> – אריח לכל אחד מכם ואריח לכולם יחד. בכל אריח מופיע מספר הפריטים שנותרו לארוז. הקשה על אריח מציגה רק את הפריטים של אותו אדם.</li><li><b>כרטיסי התיקים</b> (כשמוגדרים טרולי או תיק גב) – מספר הפריטים שנותרו לארוז בכל תיק. הקשה על כרטיס מציגה רק את התיק הזה, והקשה נוספת מחזירה לתצוגת כל התיקים.</li><li><b>סמל התיק ליד כל פריט</b> (🧳 מזוודה, <svg class="tro" viewBox="0 0 24 24" aria-hidden="true"><rect x="10" y="1.5" width="4" height="2" rx="1" fill="#d97706"/><rect x="11" y="2" width="2" height="5" fill="#d97706"/><rect x="5.5" y="6.5" width="13" height="13.5" rx="3.2" fill="#f59e0b"/><rect x="8.2" y="9" width="1.8" height="8.5" rx=".9" fill="#fff" opacity=".75"/><rect x="14" y="9" width="1.8" height="8.5" rx=".9" fill="#fff" opacity=".75"/><circle cx="8.6" cy="21.5" r="1.7" fill="#7c4a03"/><circle cx="15.4" cy="21.5" r="1.7" fill="#7c4a03"/></svg> טרולי, 🎒 תיק גב) – מופיע כשמוגדר טרולי או תיק גב, ונשאר גם אחרי שהפריט נארז. כך רואים בגלילה איפה כל פריט נמצא.</li><li><b>המתג ״לארוז | נארז ✓״</b> – מעבר בין מה שעדיין צריך לארוז לבין מה שכבר נארז.</li><li><b>השורה ״מציג:״</b> – מתארת בדיוק מה מוצג כעת, למשל: ״מציג: 12 לארוז במזוודה של דנה״.</li><li><b>הלחצן 🔍</b> – חיפוש לפי שם. <b>הלחצן ⋯</b> – מיון (לפי קטגוריה או לפי א–ת), בחירת תצוגה ובחירה מרובה.</li></ul></div></details><details><summary><span class="gi">➕</span><span>הוספת פריטים</span></summary><div class="gb"><p>מקלידים את שם הפריט בשדה <b>הוספת פריט</b> ולוחצים על מקש האישור במקלדת או על לחצן ההוספה. בזמן ההקלדה מופיעות אפשרויות נוספות:</p><ul><li><b>קטגוריה</b> – נקבעת אוטומטית לפי השם (למשל ״מטען״ ← אלקטרוניקה), ואפשר לשנות אותה.</li><li><b>כמות</b> – בעזרת הלחצנים + ו־−.</li><li><b>כבר ארוז</b> – לפריט שכבר נמצא בתיק.</li><li><b>למזוודה:</b> – של מי הפריט, או <b>שניהם</b> (נוצר פריט נפרד לכל אחד).</li><li><b>לתוך:</b> – באיזה תיק (מזוודה, טרולי או תיק גב), כשמוגדר יותר מתיק אחד.</li></ul><p class="gtip">💡 אם הפריט כבר קיים באותו תיק, תופיע אזהרה עם הלחצן <b>הסר</b>. אם פריט באותו שם הוסתר מהנסיעה, הוא פשוט יחזור לרשימה.</p></div></details><details><summary><span class="gi">✅</span><span>אריזה</span></summary><div class="gb"><p>הקשה על הריבוע שליד הפריט מסמנת אותו כארוז. השורה נשארת במקומה עד שמחליפים תצוגה, כדי שאפשר יהיה לתקן הקשה שגויה. הקשה נוספת מבטלת את הסימון.</p><p>כדי לראות מה כבר נארז, עוברים לתצוגה <b>נארז ✓</b>.</p></div></details><details><summary><span class="gi">✏️</span><span>עריכת פריט</span></summary><div class="gb"><p>הקשה על שם הפריט או על <b>⋯</b> שבשורה פותחת את חלון העריכה:</p><ul><li>שינוי השם, הקטגוריה והכמות.</li><li><b>של מי ובאיזה תיק</b> – העברה לאדם אחר או לתיק אחר מבטלת את הסימון ״ארוז״, כי צריך לארוז את הפריט במקומו החדש.</li><li><b>➕ להוסיף גם למזוודה של…</b> – יצירת עותק אצל האדם השני.</li><li><b>🙈 לא לנסיעה הזו</b> – הסתרת הפריט בלי למחוק אותו (פרטים בהמשך).</li><li><b>מחיקת הפריט</b> – מתבצעת לאחר אישור, ומיד לאחריה מופיע הלחצן <b>בטל</b>.</li></ul></div></details><details><summary><span class="gi">🎒</span><span>תיקים: טרולי ותיק גב</span></summary><div class="gb"><p>בהגדרות ☰ ← <b>🎒 תיקים</b> אפשר להוסיף לכל אחד טרולי, תיק גב או שניהם, או <b>טרולי אחד משותף לשניים</b>. את המזוודה הראשית אין צורך להגדיר.</p><ul><li>לאחר בחירת כרטיס של תיק, פריטים חדשים נכנסים לתוכו.</li><li>בטרולי המשותף: מהאריח של כולם רואים את כל תכולת הטרולי, ומהאריח של אדם מסוים רואים רק את הפריטים שלו.</li><li>בהסרת תיק שיש בו פריטים, האפליקציה תבקש אישור והפריטים יועברו למזוודה.</li></ul></div></details><details><summary><span class="gi">🔀</span><span>בחירה מרובה: העברה והסתרה</span></summary><div class="gb"><p><b>לחיצה ארוכה</b> על פריט (או ⋯ ← <b>בחירה מרובה</b>) פותחת מצב בחירה. מסמנים כמה פריטים, ואז אפשר:</p><ul><li><b>🔀 העברה</b> – לתיק אחר או לאדם אחר, למשל ארבעה פריטים מהמזוודה לטרולי. פריטים שכבר נארזו יסומנו כלא ארוזים.</li><li><b>🙈 לא לנסיעה הזו</b> – הסתרת הפריטים שנבחרו (רק פריטים שעדיין לא נארזו).</li><li><b>בחירת הכל</b> – בחירת כל מה שמוצג כעת. <b>ביטול</b> – יציאה ממצב הבחירה.</li></ul><p class="gtip">💡 את משך הלחיצה הארוכה אפשר לכוונן בהגדרות ☰, בין חצי שנייה לשנייה.</p></div></details><details><summary><span class="gi">🙈</span><span>לא לנסיעה הזו</span></summary><div class="gb"><p>אין צורך למחוק פריטים שלא נחוצים הפעם (למשל בגד ים בנסיעת חורף): מסתירים אותם, והם נשמרים לנסיעה הבאה.</p><p>הפריטים המוסתרים מופיעים בתחתית הרשימה, תחת <b>🙈 לא בנסיעה הזו</b>. משם אפשר להחזיר פריט אחד או את כולם.</p></div></details><details><summary><span class="gi">🔗</span><span>סנכרון אונליין</span></summary><div class="gb"><p>כששני הטלפונים מחוברים, כל שינוי מגיע לטלפון השני תוך שנייה, כל עוד האפליקציה פתוחה בו. כשאין קליטה הכל ממשיך לעבוד, והשינויים נשלחים כשהחיבור חוזר.</p><ol><li>בטלפון הראשון: ☰ ← <b>🔗 סנכרון אונליין</b> ← <b>יצירת קישור לשני הטלפונים</b>.</li><li>בטלפון השני, תוך 10 דקות: סורקים את קוד ה-QR במצלמה, או פותחים את הקישור שנשלח בוואטסאפ, ובוחרים של מי הטלפון.</li></ol><p>מצב החיבור מופיע ליד ☰: <b>✓ מסונכרן</b>, <b>⋯ מתחבר</b> או <b>⏸ לא מקוון</b>.</p><p class="gtip">💡 🔒 הרשימה מוצפנת בטלפון לפני שהיא נשלחת. קישור החיבור עובד פעם אחת בלבד ורק 10 דקות, ואחרי החיבור רק שני הטלפונים שלכם יכולים לגשת לרשימה – גם מי שימצא את הקישור אחר כך לא ייכנס. קובץ גיבוי מאפשר לחבר טלפון מחדש, אז שמרו אותו במקום פרטי.</p><ul><li><b>טלפון שאופס או טלפון חדש</b> – בטלפון שעדיין מחובר: ☰ ← <b>🔗 סנכרון אונליין</b> ← <b>חיבור טלפון חדש</b>, וסורקים את הקוד בטלפון החדש. הרשימה כולה חוזרת, והטלפון הישן מנותק אוטומטית. גם קובץ גיבוי מחבר אותו מחדש.</li><li><b>🔑 החלפת מפתח</b> – אם טלפון אבד או נגנב: רק הטלפון שלכם נשאר מחובר, ואת הטלפון השני מחברים מחדש בקישור חדש.</li><li><b>ניתוק הטלפון הזה</b> – הרשימה נשארת בטלפון, רק בלי עדכונים.</li></ul></div></details><details><summary><span class="gi">🔄</span><span>סנכרון בקובץ (בלי אינטרנט קבוע)</span></summary><div class="gb"><p>אין שרת: מעבירים את הרשימה באמצעות קובץ.</p><ol><li>בטלפון שבו נעשו השינויים: ☰ ← <b>📤 שליחת הרשימה לטלפון השני</b> ← בוחרים את השיחה בוואטסאפ.</li><li>בטלפון השני: שומרים את הקובץ מהוואטסאפ, ואז ☰ ← <b>📥 קבלת קובץ</b> ← בוחרים את הקובץ ← <b>מיזוג (מומלץ)</b>.</li><li>כדי ששני הטלפונים יהיו זהים, שולחים קובץ גם בכיוון ההפוך.</li></ol><p><b>מה קורה במיזוג:</b> פריטים חדשים נוספים, ולכל פרט (שם, כמות, תיק, ארוז וכדומה) נשמר השינוי האחרון שנעשה בו, בלי קשר לטלפון שבו נעשה. גם מחיקות עוברות. מיזוג לעולם אינו מוחק את הרשימה שבטלפון.</p><p class="gtip">💡 חשוב ששני הטלפונים יהיו באותה גרסה. מספר הגרסה מופיע בתחתית מסך ההגדרות.</p></div></details><details><summary><span class="gi">🙋</span><span>רק הפריטים שלי בטלפון הזה</span></summary><div class="gb"><p>בהגדרות ☰ ← <b>🙋 רק הפריטים שלי בטלפון הזה</b> – הטלפון מציג רק את הפריטים, האריח והתיקים שלך. הפריטים של האדם השני אינם נמחקים: הם רק אינם מוצגים, והסנכרון ממשיך כרגיל.</p><p>כשההגדרה פעילה, גם ״איפוס לנסיעה הבאה״ ו״מחיקת כל הפריטים״ חלים רק על הפריטים שלך. כדי לראות שוב את הפריטים של שניכם, מבטלים את הסימון.</p></div></details><details><summary><span class="gi">📝</span><span>ייבוא מ־Google Keep</span></summary><div class="gb"><p>באפליקציה Google Keep: פותחים את הפתק ← ⋮ ← <b>שליחה</b> ← <b>העתקה ללוח</b>. באפליקציה: ☰ ← <b>📝 ייבוא רשימה מ-Google Keep</b> ← מדביקים את הרשימה (או בוחרים קובץ txt).</p><ul><li>כל שורה היא פריט. ״3 חולצות״ או ״חולצה x3״ נקלטים ככמות.</li><li>בוחרים לאיזו מזוודה לייבא (או לשניהם) ולוחצים על <b>ייבוא</b>.</li><li>אפשר לדלג על שורת הכותרת של הפתק ועל פריטים שכבר קיימים, ולסמן כ״ארוז״ פריטים שסומנו ✓ ב־Keep.</li><li>הקטגוריה נקבעת אוטומטית לפי השם, ואפשר לתקן אותה אחר כך בחלון העריכה.</li></ul></div></details><details><summary><span class="gi">🖨️</span><span>הדפסה ושמירה כ־PDF</span></summary><div class="gb"><p>בוחרים בהגדרות ☰ ← <b>🖨️ הדפסת הרשימה</b>, ושם מציינים את מי להדפיס, אם להדפיס את כל הפריטים או רק את מה שלא נארז, ואת סדר הפריטים. במסך ההדפסה של הטלפון בוחרים מדפסת או <b>שמירה כ־PDF</b>.</p><p>כל מזוודה מודפסת בעמוד נפרד, והטרולי המשותף בעמוד משלו.</p></div></details><details><summary><span class="gi">🧳</span><span>איפוס לנסיעה הבאה</span></summary><div class="gb"><p>בבחירה בהגדרות ☰ ← <b>🔄 איפוס לנסיעה הבאה</b>, כל הפריטים חוזרים למצב ״לא ארוז״, והפריטים שהוסתרו חוזרים לרשימה. השיוך לאנשים ולתיקים נשמר. אפשר לבטל את האיפוס מיד לאחר מכן.</p></div></details><details><summary><span class="gi">💾</span><span>גיבוי, שחזור ומחיקה</span></summary><div class="gb"><ul><li><b>💾 שמירת גיבוי</b> – עותק של הרשימה נשמר בתיקיית ההורדות.</li><li><b>שחזור מגיבוי</b> – ☰ ← 📥 קבלת קובץ ← <b>שחזור מגיבוי (החלפת הכל)</b>. הפעולה מחליפה את כל הרשימה בתוכן הקובץ, ואפשר לבטל אותה מיד לאחר מכן. לסנכרון רגיל משתמשים תמיד ב<b>מיזוג</b>.</li><li><b>🗑 מחיקת כל הפריטים</b> – נמצאת באזור המסוכן. המחיקה עוברת לטלפון השני בסנכרון הבא.</li></ul></div></details><details><summary><span class="gi">⚙️</span><span>הגדרות נוספות</span></summary><div class="gb"><ul><li><b>👥 משתמשים</b> – שינוי שמות, מעבר בין משתמש אחד לשני משתמשים, וקביעה של מי הטלפון.</li><li><b>🌗 ערכת צבעים</b> – בהירה, כהה, או לפי השעה (יום / לילה).</li><li><b>👆 לחיצה ארוכה לבחירה מרובה</b> – כמה זמן צריך להחזיק את האצבע עד שנפתח מצב הבחירה.</li></ul></div></details><details><summary><span class="gi">❓</span><span>שאלות נפוצות</span></summary><div class="gb"><ul><li><b>פריט נעלם?</b> בדקו את התצוגה <b>נארז ✓</b>, את הרשימה <b>🙈 לא בנסיעה הזו</b> בתחתית המסך, וודאו שלא נבחר אריח או כרטיס תיק אחר. גם החיפוש 🔍 מציין אם הפריט נמצא בתיק אחר.</li><li><b>המספרים לא מסתדרים?</b> השורה ״מציג:״ מראה בדיוק מה נספר. סכום המספרים בכרטיסי התיקים של אדם שווה למספר שבאריח שלו.</li><li><b>אחרי מיזוג משהו לא התעדכן?</b> ודאו ששני הטלפונים באותה גרסה ושבחרתם בקובץ האחרון שנשלח.</li><li><b>משהו נמחק בטעות?</b> מיד לאחר כל פעולה מופיע הלחצן <b>בטל</b> בתחתית המסך.</li></ul></div></details></div>
     <div class="dfoot"><div class="row"><button class="btn" type="button" id="gClose">סגירה</button></div></div>
   </div>
 </dialog>
@@ -678,6 +721,9 @@ body.single #pWhoF{display:none}
 </div>
 <div class="toast" id="toast" role="status" popover="manual"><span id="toastText"></span><button type="button" id="toastAct" hidden></button></div>
 
+<script>/* QR Code Generator for JavaScript · Copyright (c) 2009 Kazuhiko Arase · MIT license · "QR Code" is a registered trademark of DENSO WAVE INCORPORATED */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});
+</script>
 <script>
 (() => {
 'use strict';
@@ -713,15 +759,16 @@ function mergeBags(a, b) {                              // each setting: the new
   for (const k of BAG_KEYS) if ((B.t[k] || 0) > (o.t[k] || 0)) { bagSet(o, k, bagGet(B, k)); o.t[k] = B.t[k]; }
   o.ts = Math.max(o.ts, B.ts); return o;
 }
-const APP_VERSION = '2.20', APP_DATE = '25.11.2026';   // shown at the bottom of settings — bump on every release
+const APP_VERSION = '2.22', APP_DATE = '09.12.2026';   // shown at the bottom of settings — bump on every release
 const MAX_FILE = 5e6, MAX_ITEMS = 5000, MAX_FUTURE = 864e5 * 366;
 const ERR = Symbol('read-error');
 
 /* ---------- state ---------- */
-let state = {version:3, owner:null, users:null, items:[], lastExport:null, bags:noBags()};
+let state = {version:3, owner:null, users:null, items:[], lastExport:null, bags:noBags(), sync:null};   // sync = {key, url}: this phone's link to the shared online list
 const ui = {mineOnly:false, tab:'all', q:'', show:'todo', searchOpen:false, qty:1, cat:'auto', addBag:null, addBox:'main', box:'all', addPacked:false, lpMs:500, hidOpen:false, sel:null, dupOnly:false, sort:'cat', frozen: new Map()};
 const heSort = new Intl.Collator('he', {numeric: true, sensitivity: 'base'}).compare;
-let pendingImport = null;          // {items, users, from, flip, first} waiting for merge/replace
+let pendingImport = null;
+let mergeFromSync = null;          // set once the screen is wired: merges a list that came from the other phone online          // {items, users, from, flip, first} waiting for merge/replace
 const resetOrder = () => ui.frozen.clear();
 
 const $ = s => document.querySelector(s);
@@ -963,7 +1010,7 @@ function touch(it, patch, restamp = []) {               // restamp: fields to da
   if (changed) it.updatedAt = t;
   return changed;
 }
-function commit() { if (store.readOnly) return; save(); render(); }
+function commit() { if (store.readOnly) return; save(); render(); if (typeof Sync !== 'undefined') Sync.changed(); }
 
 /* bring back an item hidden from this trip instead of adding a second copy; fields.qty only when the user gave one */
 function addOrRevive(fields) {
@@ -1323,7 +1370,7 @@ function placeToast() {
     placeToast();
   }; }
 let toastTimer, toastHide;
-function toast(text, actLabel, actFn) {
+function toast(text, actLabel, actFn, ms) {
   const el = $('#toast'), b = $('#toastAct');
   $('#toastText').textContent = text;
   b.hidden = !actLabel;
@@ -1334,7 +1381,7 @@ function toast(text, actLabel, actFn) {
   try { if (el.showPopover) { if (el.matches(':popover-open')) el.hidePopover(); el.showPopover(); } } catch {}
   el.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(hideToast, actLabel ? 6000 : 3500);
+  toastTimer = setTimeout(hideToast, ms || (actLabel ? 6000 : 3500));
 }
 function hideToast() {
   const el = $('#toast');
@@ -1420,7 +1467,8 @@ function submitEdit(quiet) {                             // quiet: the caller sh
 /* ---------- export / import ---------- */
 function exportData(kind) {                             // kind: 'backup' (your own copy) or 'sync' (for the other phone)
   const U = state.users && {count: state.users.count, names: state.users.names, ts: state.users.ts, sid: state.users.sid};
-  const data = {app: 'packing', version: 4, kind, owner: state.owner, users: U, bags: state.bags, exportedAt: new Date().toISOString(), items: state.items};
+  const data = {app: 'packing', version: 4, kind, owner: state.owner, users: U, bags: state.bags, exportedAt: new Date().toISOString(), items: state.items,
+    ...(kind === 'backup' && state.sync ? {sync: state.sync} : {})};   // a backup can reconnect a phone to the online list
   const d = new Date();
   const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const who = single() ? nm(solo()) : state.owner ? nm(state.owner) : '';
@@ -1449,13 +1497,10 @@ function downloadFile(kind = 'backup') {
   markExported(); toast('נשמר בהורדות: ' + a.download);
 }
 
-async function readImport(file) {
-  if (file.size > MAX_FILE) { toast('הקובץ גדול מדי'); return; }
-  let data;
-  try { data = upgradeIds(JSON.parse(await file.text())); }
-  catch { toast('זה לא קובץ של Packing. לרשימה מ-Keep: הגדרות ← ייבוא מ-Google Keep'); return; }
+/* a list file (or an online copy) → clean items, users, bags; null when there is no list in it */
+function parseData(data) {
   const arr = Array.isArray(data) ? data : data && Array.isArray(data.items) ? data.items : null;
-  if (!arr) { toast('לא נמצאו פריטים בקובץ'); return; }
+  if (!arr) return null;
   const map = new Map();                                // the same item twice in one file → keep the newest of each field
   const over = arr.length > MAX_ITEMS;
   const pick = over ? [...arr].sort((a, b) => yes(a && a.deleted) - yes(b && b.deleted)).slice(0, MAX_ITEMS) : arr;   // too many: live items first
@@ -1463,19 +1508,28 @@ async function readImport(file) {
     const cur = map.get(it.id);
     if (cur) mergeFields(cur, it); else map.set(it.id, it);
   }
-  const items = [...map.values()];
   const obj = data && !Array.isArray(data) ? data : {};
   let users = cleanUsers(obj.users);
   if (!users && !obj.users && BAGS[obj.owner]) users = defaultUsers();     // file from before names were configurable
-  const from = BAGS[obj.owner] ? obj.owner : null;
+  return {items: [...map.values()], users, from: BAGS[obj.owner] ? obj.owner : null, over,
+    kind: obj.kind === 'backup' || obj.kind === 'sync' ? obj.kind : null,   // older files don't say
+    bags: obj.bags ? cleanBags(obj.bags) : null, sync: cleanSync(obj.sync)};
+}
+async function readImport(file) {
+  if (file.size > MAX_FILE) { toast('הקובץ גדול מדי'); return; }
+  let data;
+  try { data = upgradeIds(JSON.parse(await file.text())); }
+  catch { toast('זה לא קובץ של Packing. לרשימה מ-Keep: הגדרות ← ייבוא מ-Google Keep'); return; }
+  const pd = parseData(data);
+  if (!pd) { toast('לא נמצאו פריטים בקובץ'); return; }
+  const {items, users, from, over} = pd;
   const m = lineage(users);
   if (m.flip === null) {                                 // names don't tell us who is who: ask once
     const ans = await askWho(users);
     if (ans === null) return;
     m.flip = ans;
   }
-  const kind = obj.kind === 'backup' || obj.kind === 'sync' ? obj.kind : null;   // older files don't say
-  pendingImport = {items, users, from, kind, flip: m.flip, first: !!m.first, bags: obj.bags ? cleanBags(obj.bags) : null};
+  pendingImport = {...pd, flip: m.flip, first: !!m.first};
   const liveCount = items.filter(i => !i.deleted).length;
   const fromName = from && users && users.count === 2 ? users.names[from] : '';
   const here = live().length;
@@ -1783,7 +1837,21 @@ function bind() {
   document.querySelectorAll('#pSort button').forEach(b => b.addEventListener('click', () => { pr.sort = b.dataset.psort; paintPrint(); }));
   $('#pGo').addEventListener('click', doPrint);
   $('#pCancel').addEventListener('click', () => $('#printDlg').close());
-  ['#gX', '#gClose'].forEach(id => $(id).addEventListener('click', () => $('#guideDlg').close())); $('#pX').addEventListener('click', () => $('#printDlg').close());
+  ['#gX', '#gClose'].forEach(id => $(id).addEventListener('click', () => $('#guideDlg').close()));
+  ['#syX', '#syClose'].forEach(id => $(id).addEventListener('click', () => $('#syncDlg').close()));
+  $('#syCreate').addEventListener('click', () => Sync.create());
+  $('#syUrl').addEventListener('input', e => Sync.setServer(e.target.value.trim()));
+  $('#syNew').addEventListener('click', () => Sync.create());
+  $('#syRotate').addEventListener('click', () => Sync.rotate());
+  $('#syDisc').addEventListener('click', () => Sync.disconnect());
+  $('#syShare').addEventListener('click', () => Sync.share());
+  $('#syInvite').addEventListener('click', () => Sync.invite());
+  $('#syCopy').addEventListener('click', () => Sync.copy());
+  $('#syncChip').addEventListener('click', () => Sync.openDlg());
+  window.addEventListener('online', () => Sync.online());
+  window.addEventListener('offline', () => Sync.offline());
+  window.addEventListener('hashchange', () => Sync.fromLink());
+  document.addEventListener('visibilitychange', () => Sync.visible()); $('#pX').addEventListener('click', () => $('#printDlg').close());
   $('#eName').addEventListener('input', paintEdit);
   $('#eSave').addEventListener('click', submitEdit);
   $('#eName').addEventListener('enter', submitEdit);
@@ -1801,6 +1869,7 @@ function bind() {
     $('#menuSub').textContent = `${many(live().length, 'פריט אחד', 'פריטים')} בטלפון הזה · ` +
       (state.lastExport ? (single() ? 'גיבוי אחרון: ' : 'נשלח/נשמר לאחרונה: ') + new Date(state.lastExport).toLocaleString('he-IL', {dateStyle: 'short', timeStyle: 'short'}) : single() ? 'עדיין לא נשמר גיבוי' : 'עדיין לא נשלח ולא נשמר גיבוי');
     $('#syncSect').textContent = single() ? 'גיבוי' : 'סנכרון עם הטלפון השני';
+    $('#liveBtn').hidden = single() && !state.sync; $('#liveInfo').textContent = Sync.menuInfo();
     $('#importLbl').textContent = single() ? 'שחזור מגיבוי' : 'קבלת קובץ';
     $('#importDs').textContent = single() ? 'פתיחת קובץ גיבוי ששמרת' : 'מהטלפון השני, או שחזור מגיבוי';
     $('#boxesInfo').textContent = !anyBoxes() ? 'רק מזוודות · אפשר להוסיף טרולי ותיק גב'
@@ -1815,7 +1884,8 @@ function bind() {
     const b = e.target.closest('[data-act]'); if (!b) return;
     const act = b.dataset.act;
     $('#menuDlg').close();
-    if (act === 'share') shareFile();
+    if (act === 'live') Sync.openDlg();
+    else if (act === 'share') shareFile();
     else if (act === 'download') downloadFile();
     else if (act === 'import') { $('#fileIn').value = ''; $('#fileIn').click(); }
     else if (act === 'keep') openKeep('');
@@ -1861,7 +1931,7 @@ function bind() {
 
   // file import
   $('#fileIn').addEventListener('change', e => { const f = e.target.files[0]; if (f) readImport(f); });
-  const runMerge = (p) => {
+  const runMerge = (p, quiet) => {                       // quiet: a live update from the other phone, not a file
     const dupsBefore = dupKeys(active()).size;
     const wasSingle = single();
     const {items, users, from, bags} = applyIncoming(p);
@@ -1879,7 +1949,18 @@ function bind() {
     }
     if (kept.size) state.bags.ts = T;
     const bagsChanged = JSON.stringify(BAG_KEYS.map(k => bagGet(state.bags, k))) !== bagsWas;
-    resetOrder(); commit();
+    const relink = !quiet && p.sync && !state.sync;     // a backup remembers the online list: join it again
+    if (relink) state.sync = p.sync;
+    if (!quiet) resetOrder();                            // live updates keep the rows where they are
+    commit();
+    if (relink) Sync.start();
+    if (quiet) {
+      const any = r.added || r.updated || r.removed || r.restored || bagsChanged || (u && u.changed);
+      if ($('#setupDlg').open) afterImport('', p.from, null, null);                    // joining on a new phone: setup shows what arrived and asks whose phone
+      else if (u && u.countChanged) toast(single() ? 'עברנו לרשימה אחת, כמו בטלפון השני' : 'עברנו לשני משתמשים, כמו בטלפון השני');
+      else if (kept.size) toast(kept.size === 1 ? 'תיק אחד נשמר כי יש בו פריטים' : `${kept.size} תיקים נשמרו כי יש בהם פריטים`);
+      return any;
+    }
     const parts = [];
     if (r.added) parts.push(r.added === 1 ? 'נוסף 1' : `נוספו ${r.added}`);
     if (r.updated) parts.push(r.updated === 1 ? 'עודכן 1' : `עודכנו ${r.updated}`);
@@ -1902,6 +1983,7 @@ function bind() {
     su.loaded = {n: live().length, from, kind};
     refreshSetupFromState();
   };
+  mergeFromSync = p => runMerge(p, true);
   $('#iMerge').addEventListener('click', () => {
     const p = pendingImport; $('#importDlg').close();
     if (p) runMerge(p);
@@ -1971,11 +2053,12 @@ function bind() {
           state.users = {...u, ts}; }
       }
       state.items = items;
+      if (p.sync && !state.sync) state.sync = p.sync;      // a backup remembers the online list
     } catch (e) {
       state.items = before; state.users = beforeUsers; state.owner = beforeOwner; state.bags = beforeBags; Object.assign(ui, beforeUi);
       toast('ההחלפה נכשלה — הרשימה לא השתנתה'); return;
     }
-    resetOrder(); commit();
+    resetOrder(); commit(); Sync.start();
     afterImport('הרשימה הוחלפה בקובץ', from, () => { state.items = before; state.users = beforeUsers; state.owner = beforeOwner; state.bags = beforeBags; Object.assign(ui, beforeUi); resetOrder(); commit(); toast('ההחלפה בוטלה — הרשימה הקודמת חזרה'); }, p.kind);
   });
   $('#rCancel').addEventListener('click', () => $('#replaceDlg').close());
@@ -2017,6 +2100,7 @@ function bind() {
       if (BAGS[saved.owner]) state.owner = saved.owner;
       const su2 = cleanUsers(saved.users, true); if (su2) state.users = su2;
       state.lastExport = saved.lastExport || state.lastExport;
+      state.sync = cleanSync(saved.sync);
       render();
     }
   });
@@ -2240,6 +2324,375 @@ function paintTheme() {
     : (m === 'dark' ? 'תמיד כהה' : 'תמיד בהיר');
 }
 
+/* ---------- online sync (end-to-end encrypted) ----------
+   Each shared list has a secret key (32 random bytes). It lives only on the phones and inside the pairing
+   link (after the #, which browsers never send to a server). From the key each phone derives:
+   a room name and a password for the sync server, and the encryption key. The server keeps one encrypted
+   copy of the list and a version number, and passes each new copy to the other phone at once.
+   Merging is the same as with files: per field, the newer change wins. */
+const SYNC_URL = '';                       // the sync server, set once it is deployed (e.g. https://packing-sync.NAME.workers.dev)
+const KEY_RE = /^[A-Za-z0-9_-]{43}$/;
+let syncServer = '';                       // the address typed on this phone, when the app doesn't have one built in
+const server = () => goodSyncUrl(SYNC_URL) || goodSyncUrl(syncServer);
+const b64u = {
+  enc(buf) { const b = new Uint8Array(buf); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); },
+  dec(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); const bin = atob(s + '==='.slice((s.length + 3) % 4)); const out = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out; }
+};
+function goodSyncUrl(u) {
+  try { const x = new URL(String(u || '')); if (x.protocol === 'https:' || (x.protocol === 'http:' && (x.hostname === 'localhost' || x.hostname === '127.0.0.1'))) return x.origin; } catch {}
+  return '';
+}
+const PASS_RE = /^[A-Za-z0-9_-]{16,64}$/;
+const rnd64 = n => b64u.enc(crypto.getRandomValues(new Uint8Array(n)));
+/* {key, url, dev, sec}: dev + sec are this phone's own pass to the room (a phone from the first version gets one now) */
+function cleanSync(x) {
+  if (!x || typeof x !== 'object' || !KEY_RE.test(String(x.key || ''))) return null;
+  const url = goodSyncUrl(x.url) || server();
+  if (!url) return null;
+  const ok = PASS_RE.test(String(x.dev || '')) && PASS_RE.test(String(x.sec || ''));
+  return {key: String(x.key), url, dev: ok ? String(x.dev) : rnd64(12), sec: ok ? String(x.sec) : rnd64(24)};
+}
+const newSyncKey = () => rnd64(32);
+
+const Sync = (() => {
+  let ws = null, v = 0, status = 'off', why = '', crypt = null, cryptFor = '';
+  let gen = 0, ready = false, retry = 0, wsFails = 0, httpMode = false, lastOk = 0;
+  let retryT = 0, pingT = 0, pollT = 0, wsBackT = 0, pushT = 0;
+  let pushing = false, again = false, dirty = false, applying = false;
+  let joinInvite = '', prevSync = null, invite = null, invT = 0, autoInvite = false, phones = 0;   // invite = {token, exp} while a one-time link is open
+  const pend = new Map(); let seq = 0, chain = Promise.resolve();
+  const on = () => !!state.sync && !store.readOnly;
+  const serial = fn => { const p = chain.then(() => fn()); chain = p.catch(() => {}); return p; };   // remote updates and our sends, one at a time
+
+  async function keys() {
+    if (cryptFor === state.sync.key) return crypt;
+    const raw = b64u.dec(state.sync.key);
+    const h = async tag => new Uint8Array(await crypto.subtle.digest('SHA-256', new Uint8Array([...new TextEncoder().encode(tag), ...raw])));
+    crypt = {
+      room: b64u.enc(await h('packing-room|')).slice(0, 32),
+      auth: b64u.enc(await h('packing-auth|')).slice(0, 43),
+      aes: await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt'])
+    };
+    cryptFor = state.sync.key;
+    return crypt;
+  }
+  const zip = (bytes, how) => new Response(new Blob([bytes]).stream().pipeThrough(how === 'in' ? new CompressionStream('gzip') : new DecompressionStream('gzip'))).arrayBuffer();
+  async function seal(obj) {
+    const {aes} = await keys();
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = await crypto.subtle.encrypt({name: 'AES-GCM', iv}, aes, await zip(new TextEncoder().encode(JSON.stringify(obj)), 'in'));
+    return 'v1.' + b64u.enc(iv) + '.' + b64u.enc(ct);
+  }
+  async function unseal(str) {
+    const [ver, iv, ct] = String(str).split('.');
+    if (ver !== 'v1' || !iv || !ct) throw new Error('format');
+    const {aes} = await keys();
+    const plain = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64u.dec(iv)}, aes, b64u.dec(ct));
+    return JSON.parse(new TextDecoder().decode(await zip(plain, 'out')));
+  }
+  const payload = () => ({app: 'packing', version: 4, kind: 'sync', owner: state.owner,
+    users: state.users && {count: state.users.count, names: state.users.names, ts: state.users.ts, sid: state.users.sid},
+    bags: state.bags, items: state.items});
+  /* what both phones must agree on; when this phone has more than the server, it sends */
+  const canon = (u, b, items) => JSON.stringify([u ? [u.count, u.names.p1, u.names.p2 || ''] : null, b ? BAG_KEYS.map(k => bagGet(b, k)) : null,
+    [...items].sort((x, y) => x.id < y.id ? -1 : x.id > y.id ? 1 : 0).map(i => [i.id, ...FIELDS.map(f => i[f]), ...FIELDS.map(f => i.ts[f] || 0)])]);
+
+  function setStatus(s, w = '') { status = s; why = w; paint(); }
+
+  function send(msg) {
+    const body = {...msg, dev: state.sync.dev, sec: state.sync.sec, auth: crypt.auth};   // auth: only rooms from the first version use it
+    if (!httpMode && ws && ws.readyState === 1) {
+      const id = ++seq; body.id = id;
+      return new Promise((res, rej) => {
+        const t = setTimeout(() => { pend.delete(id); rej(new Error('timeout')); try { ws && ws.close(); } catch {} }, 10000);
+        pend.set(id, r => { clearTimeout(t); res(r); });
+        try { ws.send(JSON.stringify(body)); } catch (e) { clearTimeout(t); pend.delete(id); rej(e); }
+      });
+    }
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 10000);
+    return fetch(state.sync.url + '/r/' + crypt.room, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body), cache: 'no-store', signal: ctl.signal})
+      .then(r => r.json()).finally(() => clearTimeout(t));
+  }
+
+  /* a copy of the list from the server → merge it in; send back whatever this phone has that it lacks */
+  async function apply(nv, data, g) {
+    let obj;
+    try { obj = await unseal(data); } catch { if (g === gen) setStatus('error', 'key'); return; }
+    if (g !== gen) return;
+    const pd = parseData(obj);
+    if (pd && mergeFromSync) {
+      const m = lineage(pd.users);
+      if (m.flip === null) { const ans = await askWho(pd.users); if (ans === null) { setStatus('error', 'who'); return; } m.flip = ans; }
+      if (g !== gen) return;
+      applying = true;
+      try { mergeFromSync({...pd, flip: m.flip, first: !!m.first}); } finally { applying = false; }
+      if (m.flip || m.first || canon(state.users, state.bags, state.items) !== canon(pd.users, pd.bags, pd.items)) dirty = true;
+    }
+    v = Math.max(v, nv); lastOk = now();
+    if (dirty) schedulePush(0);
+  }
+
+  function schedulePush(ms = 300) { if (!on()) return; clearTimeout(pushT); pushT = setTimeout(() => serial(push).catch(() => {}), ms); }
+  async function push() {
+    if (!on() || !ready || !state.users) return;          // a phone still in setup has nothing of its own to send
+    if (pushing) { again = true; return; }
+    pushing = true; again = false; const g = gen;
+    try {
+      await keys();
+      const data = await seal(payload());
+      dirty = false;                                     // everything so far is in this copy
+      const r = await send({t: 'put', base: v, data});
+      if (g !== gen) return;
+      if (r.t === 'ok') { v = Math.max(v, r.v); lastOk = now(); if (r.n) phones = r.n; setStatus(httpMode ? 'poll' : 'live'); }
+      else if (r.t === 'conflict') { dirty = true; if (r.data) { dirty = false; await apply(r.v, r.data, g); } else v = r.v; }
+      else if (r.t === 'retired') retired();
+      else if (r.why === 'not-member') refused('member');
+      else { dirty = true; setStatus('error', r.why || 'server'); }
+    } catch { dirty = true; }                           // no connection: it goes out on reconnect
+    finally { pushing = false; if ((again || dirty) && ready && g === gen) schedulePush(again ? 0 : 1500); }
+  }
+
+  async function hello(g) {
+    const r = joinInvite ? await send({t: 'join', invite: joinInvite}) : await send({t: 'hello', have: v});
+    if (g !== gen) return;
+    if (r.t === 'state') {
+      if (joinInvite) { joinInvite = ''; prevSync = null; save(); if (configured()) toast('✓ הטלפון חובר לרשימה המשותפת'); }
+      ready = true; if (r.n) phones = r.n;
+      if (r.data) await apply(r.v, r.data, g);
+      else { v = Math.max(v, r.v); lastOk = now(); if (r.v === 0) dirty = true; }   // an empty room gets our list
+      setStatus(httpMode ? 'poll' : 'live');
+      if (dirty) schedulePush(0);
+      if (autoInvite) { autoInvite = false; makeInvite(); }
+    } else if (r.t === 'retired') retired();
+    else if (r.t === 'error' && /^invite/.test(r.why)) refused('invite');
+    else if (r.t === 'error' && r.why === 'not-member') refused('member');
+    else setStatus('error', r.why || 'server');
+  }
+  /* this phone may not use the room: a used/expired link, or another phone took its place */
+  function refused(kind) {
+    stop(); joinInvite = '';
+    if (kind === 'invite') {                             // the link did not work: back to how the phone was before it
+      state.sync = prevSync; prevSync = null; status = 'off'; save(); paint();
+      if (state.sync) connect();
+    } else setStatus('error', kind);
+    toast(kind === 'invite' ? 'הקישור כבר נוצל או שפג תוקפו — בקשו מהטלפון השני קישור חדש' : 'הטלפון הזה כבר לא מחובר לרשימה המשותפת — בקשו מהטלפון השני קישור חדש', '', null, 8000);
+  }
+  const dead = () => status === 'retired' || (status === 'error' && ['key', 'member', 'invite'].includes(why));
+
+  function stop() {
+    gen++; ready = false;
+    clearTimeout(retryT); clearTimeout(pingT); clearTimeout(pollT); clearTimeout(pushT); clearTimeout(wsBackT);
+    for (const f of pend.values()) f({t: 'error', why: 'reset'}); pend.clear();
+    if (ws) { const w = ws; ws = null; w.onclose = w.onmessage = w.onopen = w.onerror = null; try { w.close(); } catch {} }
+  }
+  function later() {                                      // try again soon: 1, 2, 4, 8 seconds
+    clearTimeout(retryT);
+    if (!on() || status === 'retired') return;
+    if (document.hidden) return;                          // back in view → connect()
+    retryT = setTimeout(connect, [1000, 2000, 4000, 8000][Math.min(retry++, 3)]);
+  }
+  function connect() {
+    if (!on() || dead()) return;
+    stop();
+    const g = gen;
+    if (status !== 'live' && status !== 'poll') setStatus(navigator.onLine === false ? 'offline' : 'connecting');
+    keys().then(() => {
+      if (g !== gen) return;
+      if (httpMode) return poll(g);
+      let opened = false, w;
+      try { w = new WebSocket(state.sync.url.replace(/^http/, 'ws') + '/r/' + crypt.room + '/ws'); }
+      catch { if (++wsFails >= 2) httpMode = true; later(); return; }
+      ws = w;
+      w.onopen = () => {
+        if (g !== gen) return;
+        opened = true; wsFails = 0; retry = 0;
+        serial(() => hello(g).catch(() => {}));
+        const ping = () => { if (g !== gen || ws !== w) return; try { w.send('{"t":"ping"}'); } catch {} pingT = setTimeout(ping, 25000); };
+        pingT = setTimeout(ping, 25000);
+      };
+      w.onmessage = e => {
+        if (g !== gen) return;
+        let m; try { m = JSON.parse(e.data); } catch { return; }
+        if (m.t === 'pong') return;
+        if (m.id !== undefined && pend.has(m.id)) { const f = pend.get(m.id); pend.delete(m.id); f(m); return; }
+        if (m.t === 'state' && m.data) { if (m.n) phones = m.n; serial(() => apply(m.v, m.data, g)).catch(() => {}); }
+        else if (m.t === 'retired') retired();
+        else if (m.t === 'joined') joined(m.n);
+        else if (m.t === 'error' && m.why === 'not-member') refused('member');
+      };
+      w.onclose = () => {
+        if (g !== gen) return;
+        ws = null; ready = false; clearTimeout(pingT);
+        for (const f of pend.values()) f({t: 'error', why: 'closed'}); pend.clear();
+        if (!opened && ++wsFails >= 2) { httpMode = true; wsBackT = setTimeout(() => { httpMode = false; wsFails = 0; connect(); }, 60000); }   // this network blocks live connections: check every 3 s instead
+        setStatus(navigator.onLine === false ? 'offline' : 'connecting');
+        later();
+      };
+    }).catch(() => setStatus('error', 'crypto'));
+  }
+  async function poll(g) {
+    try { await serial(() => hello(g)); retry = 0; }
+    catch { if (g === gen) setStatus(navigator.onLine === false ? 'offline' : 'connecting'); }
+    if (g === gen && !document.hidden) pollT = setTimeout(() => poll(g), 3000);
+  }
+  function retired() {
+    stop(); setStatus('retired');
+  }
+
+  /* ----- one-time invitations ----- */
+  const linkFor = token => new URL('./', location.href).href + '#sync=' + state.sync.key + '&i=' + token + '&s=' + encodeURIComponent(state.sync.url);
+  async function makeInvite() {
+    if (!ready) { toast('צריך חיבור לאינטרנט כדי ליצור קישור'); return; }
+    const token = rnd64(18), g = gen;
+    try {
+      const r = await serial(() => send({t: 'invite', invite: token}));
+      if (g !== gen) return;
+      if (r.t !== 'invited') { toast('לא הצלחנו ליצור קישור — נסו שוב'); return; }
+      invite = {token, exp: Date.now() + (Number(r.ttl) || 600000) - 3000};   // a little before the server closes it
+      tick(); paintDlg();
+    } catch { toast('לא הצלחנו ליצור קישור — נסו שוב'); }
+  }
+  function tick() {
+    clearTimeout(invT);
+    if (!invite) return;
+    if (Date.now() >= invite.exp) { invite = null; paintDlg(); return; }
+    if ($('#syncDlg').open) $('#syExp').textContent = 'הקישור עובד פעם אחת, עוד ' + fmtLeft(invite.exp - Date.now());
+    invT = setTimeout(tick, 1000);
+  }
+  const fmtLeft = ms => { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ' דקות'; };
+  function joined(n) {
+    if (n) phones = n;
+    invite = null; clearTimeout(invT);
+    toast('✓ הטלפון השני חובר — מעכשיו רק שני הטלפונים שלכם יכולים לגשת לרשימה');
+    paintDlg();
+  }
+
+  /* ----- screens ----- */
+  function paint() {
+    const chip = $('#syncChip'); if (!chip) return;
+    chip.hidden = !state.sync;
+    const pendingOut = dirty || pushing;
+    const look = {
+      live: ['ok', '✓ מסונכרן'], poll: ['ok', '✓ מסונכרן'],
+      connecting: ['warn', '⋯ מתחבר'], offline: ['', pendingOut ? '⏸ לא מקוון · ממתין' : '⏸ לא מקוון'],
+      retired: ['bad', '⚠ הקישור הוחלף'], error: ['bad', why === 'key' ? '⚠ קישור שגוי' : why === 'member' ? '⚠ לא מחובר' : '⚠ שגיאת סנכרון'], off: ['', '']
+    }[status] || ['', ''];
+    chip.className = 'syncchip ' + look[0]; chip.textContent = look[1];
+    if ($('#syncDlg').open) paintDlg();
+  }
+  function statusLine() {
+    const t = lastOk ? new Date(lastOk).toLocaleTimeString('he-IL', {hour: '2-digit', minute: '2-digit'}) : '';
+    const who = phones === 1 ? ' · רק הטלפון הזה' : phones === 2 ? ' · שני טלפונים' : '';
+    return {
+      live: `✓ מחובר בזמן אמת${who}${t ? ' · עודכן ב-' + t : ''}`, poll: `✓ מחובר (בדיקה כל 3 שניות)${who}${t ? ' · עודכן ב-' + t : ''}`,
+      connecting: 'מתחבר…', offline: 'אין חיבור לאינטרנט — השינויים יישלחו כשיחזור החיבור',
+      retired: 'המפתח הוחלף בטלפון השני, והקישור הזה כבר לא פעיל. כדי להמשיך לסנכרן, פתחו כאן את הקישור החדש — או צרו קישור חדש ושלחו אותו לטלפון השני.',
+      error: why === 'key' ? 'הקישור לא מתאים לרשימה בשרת. בקשו מהטלפון השני לשלוח את הקישור שוב.'
+        : why === 'member' ? 'הטלפון הזה כבר לא מחובר לרשימה המשותפת — טלפון אחר חובר במקומו. כדי לחזור, בקשו מהטלפון השני קישור חדש (☰ ← סנכרון אונליין ← חיבור הטלפון השני).'
+        : why === 'invite' ? 'הקישור כבר נוצל או שפג תוקפו. בקשו מהטלפון השני קישור חדש.' : 'שגיאה בסנכרון — ננסה שוב.'
+    }[status] || '';
+  }
+  function paintDlg() {
+    const has = !!state.sync, isDead = dead();
+    $('#syOff').hidden = has; $('#syOn').hidden = !has;
+    $('#syNoServer').hidden = !!goodSyncUrl(SYNC_URL); $('#syCreate').disabled = !server();
+    if (!$('#syUrl').value && syncServer) $('#syUrl').value = syncServer;
+    if (!has) return;
+    $('#syStat').textContent = statusLine();
+    $('#syStat').className = 'systat ' + (status === 'live' || status === 'poll' ? 'ok' : isDead ? 'bad' : '');
+    $('#syPair').hidden = isDead; $('#syRotate').hidden = isDead; $('#syNew').hidden = !isDead;
+    $('#syInv').hidden = !invite; $('#syInvite').hidden = !!invite;
+    $('#syInvite').textContent = phones >= 2 ? '📱 חיבור טלפון חדש במקום השני' : '📱 חיבור הטלפון השני';
+    if (invite && !isDead && typeof qrcode === 'function') {
+      const link = linkFor(invite.token);
+      tick();
+      if ($('#syQr').dataset.link !== link) {
+        const q = qrcode(0, 'M'); q.addData(link); q.make();
+        $('#syQr').innerHTML = q.createSvgTag({cellSize: 4, margin: 2, scalable: true, alt: 'קוד QR לחיבור הטלפון השני'});
+        $('#syQr').dataset.link = link;
+      }
+    }
+  }
+  function openDlg() { paintDlg(); $('#syncDlg').showModal(); }
+  function menuInfo() {
+    if (!state.sync) return server() ? 'לא מחובר · שני הטלפונים מתעדכנים תוך שנייה' : 'לא מחובר · צריך להגדיר שרת סנכרון';
+    return statusLine().split(' — ')[0];
+  }
+
+  async function create() {
+    if (!server()) return;
+    stop(); invite = null;
+    state.sync = cleanSync({key: newSyncKey(), url: server()});
+    v = 0; dirty = true; httpMode = false; status = 'off'; phones = 0; autoInvite = true; cryptFor = '';
+    save(); connect(); paintDlg();
+  }
+  async function rotate() {
+    if (!await confirmBox('להחליף מפתח?', 'ייווצר קישור חדש, והקישור הישן יפסיק לעבוד — גם בטלפון השני. הוא יתעדכן שוב רק אחרי שתשלחו לו את הקישור החדש.', 'החלפת מפתח')) return;
+    const old = state.sync; let oldKeys = null;
+    try { oldKeys = await keys(); } catch {}
+    stop(); invite = null;
+    state.sync = {...old, key: newSyncKey()};
+    v = 0; dirty = true; status = 'off'; phones = 0; autoInvite = true; save(); connect();
+    if (oldKeys) fetch(old.url + '/r/' + oldKeys.room, {method: 'POST', headers: {'content-type': 'application/json'},
+      body: JSON.stringify({t: 'retire', dev: old.dev, sec: old.sec, auth: oldKeys.auth})}).catch(() => {});
+    paintDlg();
+    toast('נוצר מפתח חדש — שלחו לטלפון השני את הקישור החדש');
+  }
+  async function disconnect() {
+    if (!await confirmBox('לנתק את הטלפון הזה?', 'הרשימה נשארת בטלפון, אבל לא תתעדכן יותר מהטלפון השני ולא תשלח אליו שינויים. כדי לחזור צריך קישור חדש מהטלפון השני.', 'ניתוק')) return;
+    stop(); state.sync = null; status = 'off'; v = 0; invite = null; phones = 0; save(); paint(); paintDlg();
+  }
+  async function share() {
+    if (!invite) return;
+    const link = linkFor(invite.token);
+    try { if (navigator.share) { await navigator.share({title: 'Packing', text: 'קישור לרשימת האריזה המשותפת (לפתוח בטלפון השני):', url: link}); return; } }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+    copy();
+  }
+  async function copy() {
+    if (!invite) return;
+    try { await navigator.clipboard.writeText(linkFor(invite.token)); toast('הקישור הועתק'); } catch { toast('ההעתקה לא הצליחה'); }
+  }
+
+  /* opened from a pairing link (QR / WhatsApp) */
+  async function fromLink() {
+    const h = new URLSearchParams(location.hash.slice(1));
+    if (!h.has('sync')) return;
+    const key = h.get('sync') || '', token = h.get('i') || '', url = goodSyncUrl(h.get('s')) || server();
+    history.replaceState(null, '', location.pathname + location.search);   // the key does not stay in the address bar
+    if (store.readOnly) return;
+    if (!KEY_RE.test(key) || !url) { toast('הקישור לסנכרון לא תקין'); return; }
+    const member = state.sync && state.sync.key === key && !dead();
+    if (member) { connect(); toast('הטלפון כבר מחובר לרשימה הזו'); return; }
+    if (!PASS_RE.test(token)) { toast('זה קישור ישן — בקשו מהטלפון השני קישור חדש (☰ ← סנכרון אונליין)', '', null, 8000); return; }
+    const n = live().length;
+    if (state.sync && state.sync.key !== key && !dead() && !await confirmBox('לעבור לרשימה המשותפת שבקישור?', 'הטלפון הזה מחובר כבר לרשימה משותפת אחרת. אם תמשיכו, הוא יעבור לזו שבקישור, והפריטים שבו יתמזגו איתה.', 'מעבר')) return;
+    if (!state.sync && configured() && n && !await confirmBox('לחבר את הטלפון לרשימה המשותפת?', `${many(n, 'הפריט שבטלפון הזה יתמזג', `ה-${n} פריטים שבטלפון הזה יתמזגו`)} עם הרשימה המשותפת, ומעכשיו שני הטלפונים יתעדכנו זה מזה.`, 'חיבור')) return;
+    prevSync = state.sync;
+    stop(); state.sync = cleanSync({...(state.sync && state.sync.key === key ? state.sync : {}), key, url});
+    joinInvite = token; v = 0; status = 'off'; httpMode = false; cryptFor = ''; invite = null;
+    save();
+    connect();
+    if (configured()) toast('מתחבר לרשימה המשותפת…');
+  }
+
+  return {
+    start() { if (on()) { if (!ws && !ready) connect(); } else paint(); },
+    changed() { if (!on() || applying) return; dirty = true; paint(); if (ready) schedulePush(); },
+    visible() { if (!on()) return; if (document.hidden) { clearTimeout(pollT); return; }
+      if (dead()) return;
+      if (httpMode) { const g = gen; clearTimeout(pollT); poll(g); return; }
+      if (!ws || ws.readyState > 1) { retry = 0; connect(); return; }
+      const g = gen; serial(() => hello(g).catch(() => { try { ws && ws.close(); } catch {} }));   // the phone may have slept: catch up now
+    },
+    online() { if (on()) { retry = 0; connect(); } },
+    offline() { if (on() && status !== 'retired') setStatus('offline'); },
+    setServer(u) { syncServer = goodSyncUrl(u); store.set('syncUrl', syncServer); paintDlg(); return !!syncServer; },
+    fromLink, openDlg, create, rotate, disconnect, share, copy, paint, menuInfo, invite: makeInvite,
+    _debug: () => ({status, why, v, dirty, ready, httpMode, phones, invite: !!invite, room: crypt && crypt.room})
+  };
+})();
+
 /* ---------- init ---------- */
 async function init() {
   $('#appVer').textContent = `Packing · גרסה ${APP_VERSION} · ${APP_DATE}`;
@@ -2260,11 +2713,13 @@ async function init() {
     state.items = saved.items.map(cleanItem).filter(Boolean);
     state.bags = cleanBags(saved.bags);
     state.lastExport = saved.lastExport || null;
+    state.sync = cleanSync(saved.sync);
     if (noSid || wasOld) save();                                                    // after the items are back in, so nothing is lost
   }
   const lc = await store.get('lastCat2'); if (lc !== ERR && (CAT[lc] || lc === 'auto')) ui.cat = lc;
   const so = await store.get('sort'); if (so === 'az' || so === 'cat') ui.sort = so;
   ui.mineOnly = (await store.get('mineOnly')) === true;   // this phone only
+  const su0 = await store.get('syncUrl'); if (typeof su0 === 'string') syncServer = goodSyncUrl(su0);
   const lpv = await store.get('lpMs'); if (Number.isFinite(lpv) && lpv >= 500 && lpv <= 1000) ui.lpMs = lpv;   // this phone only
   const sh = await store.get('show'); if (sh === 'todo' || sh === 'done' || sh === 'all') ui.show = sh;
   $('#addCat').value = ui.cat;
@@ -2275,6 +2730,8 @@ async function init() {
     $('#list').insertAdjacentHTML('beforebegin', `<div class="wrap"><div class="fatal" style="color:var(--warn);border-color:var(--warn)">זה דפדפן סמסונג — לרשימה כאן אין קשר לאפליקציה שהותקנה מ-Chrome.<br>פתחו את הקישור ב-Chrome והוסיפו למסך הבית משם.</div></div>`);
   }
   if (!configured()) openSetup(true);
+  Sync.start();
+  Sync.fromLink();
 
   // text shared into the app from Keep (Android share sheet → Packing)
   const sp = new URLSearchParams(location.search);
