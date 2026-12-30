@@ -43,7 +43,7 @@ STAMP_RE = re.compile(r"(const APP_VERSION = ')(\d{1,4}\.\d{1,4})(', APP_DATE = 
 VER_RE = re.compile(r'^(\d{1,4})\.(\d{1,4})$')
 SYNC_URL = 'https://packing-sync.nirco-mail.workers.dev'
 # files that are published (GitHub Pages serves the whole repo, so everything committed is public)
-SCAN_GLOBS = ['index.html', 'user_guide_he.html', 'whatsnew.json', 'sw.js', 'packing.webmanifest', 'CLAUDE.md', 'dev/**/*.py',
+SCAN_GLOBS = ['index.html', 'whatsnew.json', 'sw.js', 'packing.webmanifest', 'CLAUDE.md', 'dev/**/*.py',
               'dev/**/*.js', 'dev/**/*.sh', 'dev/**/*.md', 'dev/**/*.json', 'dev/tests/snapshots/*']
 SKIP = {'dev/leak_hashes.json'}
 # public on purpose: the GitHub account in the site's own address, and the sync server's address that every phone calls

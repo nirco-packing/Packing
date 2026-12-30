@@ -4,7 +4,6 @@ Hebrew, right-to-left packing-list PWA for two people (the owner and his wife), 
 `index.html` (the master and single source of truth, including the in-app user guide `#guideDlg`) plus `sw.js`,
 `packing.webmanifest`, icons and `whatsnew.json`. Served by GitHub Pages from this public repo at
 https://nirco-packing.github.io/Packing/. Everything committed here is public.
-(`user_guide_he.html` in this repo is an old guide of a different app and is not linked from Packing.)
 
 Live sync goes through the private repo `nirco-packing/packing-sync` (Cloudflare Worker,
 https://packing-sync.nirco-mail.workers.dev, built in as `SYNC_URL`). The file sync over WhatsApp stays as a backup.
