@@ -3,7 +3,7 @@
 // It only ever touches caches whose name starts with "packing-", so it is safe
 // next to other apps on the same website.
 const PREFIX = 'packing-';
-const CACHE = PREFIX + 'v8';
+const CACHE = PREFIX + 'v9';
 const ASSETS = ['./', './index.html', './packing.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 const TIMEOUT_MS = 4000;
 
@@ -22,9 +22,13 @@ self.addEventListener('activate', e => {
 });
 
 // Network first (so new uploads arrive), but give up after 4 s on weak Wi-Fi and use the offline copy.
+// Pages opened with ?v=… (the in-app ⬇️ התקן) are stored as ./index.html, the copy used offline.
 self.addEventListener('fetch', e => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  const url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== location.origin) return;
+  // the update check (index.html?upd=…) and the release notes ask past every cache: straight to the network, never stored
+  if (req.cache === 'no-store' || url.searchParams.has('upd') || url.pathname.endsWith('/whatsnew.json')) return;
   const nav = req.mode === 'navigate';
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);

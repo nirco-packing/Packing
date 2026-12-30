@@ -1,0 +1,6 @@
+dev/tests/snapshots/*.actual
+node_modules/
+*.backup.json
+packing-*.json
+packing-*.txt
+__pycache__/

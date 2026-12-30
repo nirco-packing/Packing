@@ -1,0 +1,86 @@
+{
+ "about": "Private terms for the leak check in dev/build.py: salted SHA-256 of the normalized term + its length. Never put the plain text in this repo. Add one with: python3 dev/build.py --add-private-term",
+ "salt": "yudale-leak-v1:",
+ "terms": [
+  {
+   "sha256": "72f8f3a3ad23807c5e095c153b2614faa46e085536b1b3114553f9795046289e",
+   "len": 5
+  },
+  {
+   "sha256": "d063bea0a84eefb45b9e1492da58851a0efae449640f858d0d4b0cca6aca63e5",
+   "len": 6
+  },
+  {
+   "sha256": "79f484c76bac20e08d75dedc10a4061d9f31fd809526153a0af7c6d015a8412e",
+   "len": 11
+  },
+  {
+   "sha256": "43a8a978c66f775cde465ef996df5baf02fda41b84131f551e30fe1f0dbac8b4",
+   "len": 6
+  },
+  {
+   "sha256": "42fe7079d958e5ea40990ecf36241c176e41ac3ee70b386f4b86e7afe4a3f8b7",
+   "len": 7
+  },
+  {
+   "sha256": "4af42b9025798a957724c3b9ab1598fc8e6fd928300eb5d26630e0ceca9c75a2",
+   "len": 11
+  },
+  {
+   "sha256": "7584de0641a5f748fa8b3ae9cacade1e687e8e091a84998dc0eba8bd3c23bf9e",
+   "len": 8
+  },
+  {
+   "sha256": "343f128e8d79b13a62f83d54fb9951c15d0a1bc2ff76c602f9b533a0a36f8ae3",
+   "len": 6
+  },
+  {
+   "sha256": "db4a8e0418d3f08de93dc4f7f1ace9a9a198b3da1939376c378a5b64107f8c9a",
+   "len": 5
+  },
+  {
+   "sha256": "386569505271dd89753f80869b85f27b9286c9c4a84b5a17e8f7973dd33c73df",
+   "len": 5
+  },
+  {
+   "sha256": "b0e7aa95019deeae1a6b8173ef0b7ba519e6fc5cbbe26ce0bd4bfdf90052c7a9",
+   "len": 6
+  },
+  {
+   "sha256": "b1a62e95aa8f8cefca48e1d69e8f07adbecf9aef72250c8bfa7df46da56071a0",
+   "len": 5
+  },
+  {
+   "sha256": "6c74ef877bc37bee22ea384a240db1c2622683651c735dd727ee987e94228035",
+   "len": 6
+  },
+  {
+   "sha256": "3b207bfad2f8e174a3033b23ff55ca5656f9b2ade1b6835b722eafc5fcc28f60",
+   "len": 5
+  },
+  {
+   "sha256": "5555582d0ea8f05863ab933afde8af0e9fc6e979e94b9585982206325571b227",
+   "len": 8
+  },
+  {
+   "sha256": "eb65393400bc94c5264ba15b53bf802facb0cde267a642cd6a91e038f90b30a3",
+   "len": 5
+  },
+  {
+   "sha256": "5bec4d0ba46ae882bdcc8843d6e5ee0defaf5de4672f477b457f66887f2af2da",
+   "len": 4
+  },
+  {
+   "sha256": "d5578e17ac661dbb600f9cc5153b7d43d15099bd281a0f95a651a16af3b3f11b",
+   "len": 5
+  },
+  {
+   "sha256": "c2ebce470276bb9ffd707a469ffb0cc7342887be0ad787d1e12958bc6a0cb26f",
+   "len": 8
+  },
+  {
+   "sha256": "fc7d293813f2a2d8b7fec8390b70fdd2d776bfd82359c63cc399bfc0bfe26eba",
+   "len": 8
+  }
+ ]
+}

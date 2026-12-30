@@ -171,6 +171,30 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.search:focus{ou
 .selbar .go:disabled{opacity:.4}
 .selbar .no{flex:0 0 auto;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:0 14px;font-weight:700}
 .selecting .toast{bottom:calc(env(safe-area-inset-bottom) + 130px)}
+/* update card (v3.0): above the list at the bottom; out of the way while picking items */
+#updPrompt{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);max-width:616px;margin:0 auto;z-index:15;display:none;flex-direction:column;gap:8px;
+  background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.2);padding:12px}
+#updPrompt.show{display:flex}
+.selecting #updPrompt{display:none}
+#updPrompt .uh{display:flex;gap:8px;align-items:flex-start}
+#updPrompt .uic{font-size:20px;line-height:1.25;flex:0 0 auto}
+#updPrompt .utx{flex:1;min-width:0;line-height:1.4}
+#updPrompt .utt{display:block;font-weight:800;font-size:15.5px}
+#updPrompt .usub{display:block;font-size:13.5px;color:var(--muted);overflow-wrap:anywhere}
+#updPrompt [hidden]{display:none!important}
+#updPrompt .unotes{max-height:min(40vh,300px);overflow-y:auto;border-top:1px solid var(--line);padding-top:6px;overscroll-behavior:contain}
+.upd-v+.upd-v{margin-top:8px}
+.upd-v b{display:block;font-size:13.5px}
+.upd-v ul{margin:2px 0 0;padding-inline-start:20px;font-size:13.5px;line-height:1.5}
+#updPrompt .uacts{display:flex;gap:6px;flex-wrap:wrap}
+#updPrompt button{font:inherit;font-weight:700;min-height:44px;border-radius:12px;padding:0 12px;white-space:nowrap;cursor:pointer}
+#updPrompt .ugo{flex:1 1 auto;background:var(--ink);color:var(--bg);border:0;font-weight:800}
+#updPrompt .ugo.sure{background:#b45309;color:#fff}
+#updPrompt .umore,#updPrompt .ulater{flex:0 1 auto;background:var(--surface-2);color:var(--ink);border:1px solid var(--line)}
+#updPrompt button:disabled{opacity:.6}
+body.upd-on:not(.selecting) #list{padding-bottom:calc(var(--upd-h,120px) + 24px)}
+body.upd-on:not(.selecting)>.toast{bottom:calc(env(safe-area-inset-bottom) + var(--upd-h,120px) + 24px)}
+#nwBody{max-height:60vh;overflow-y:auto;margin-bottom:8px}
 dialog .toast{bottom:auto;top:calc(env(safe-area-inset-top) + 12px)}
 .lbl{flex:0 0 auto;font-size:13px;color:var(--muted)}
 
@@ -510,7 +534,7 @@ body.single #pWhoF{display:none}
 </dialog>
 
 <!-- online sync -->
-<dialog id="syncDlg">
+<dialog id="syncDlg" closedby="closerequest">
   <div class="dlg">
     <div class="dhead"><h2>🔗 סנכרון אונליין</h2><button class="xbtn" type="button" id="syX" aria-label="סגירה">✕</button></div>
     <div id="syOff">
@@ -539,6 +563,15 @@ body.single #pWhoF{display:none}
       </div>
     </div>
     <div class="dfoot"><button class="btn" type="button" id="syClose">סגירה</button></div>
+  </div>
+</dialog>
+
+<!-- what's new (after an update) -->
+<dialog id="newsDlg">
+  <div class="dlg">
+    <div class="dhead"><h2>✨ מה חדש</h2><button class="xbtn" type="button" id="nwX" aria-label="סגירה">✕</button></div>
+    <div id="nwBody"></div>
+    <div class="dfoot"><button class="btn" type="button" id="nwClose">סגירה</button></div>
   </div>
 </dialog>
 
@@ -643,8 +676,8 @@ body.single #pWhoF{display:none}
 <dialog id="guideDlg" dir="rtl" lang="he">
   <div class="dlg">
     <div class="dhead"><h2>📖 מדריך למשתמש</h2><button class="xbtn" type="button" id="gX" aria-label="סגירה">✕</button></div>
-    <p class="sub">האפליקציה Packing היא רשימת אריזה לשני אנשים. כל אחד עובד בטלפון שלו, והרשימות מסונכרנות באמצעות קובץ שנשלח בוואטסאפ. האפליקציה פועלת גם ללא חיבור לאינטרנט, והרשימה נשמרת בטלפון בלבד ולא בשום שרת.</p>
-    <div class="guide"><details><summary><span class="gi">🚀</span><span>התחלה</span></summary><div class="gb"><p><b>התקנה:</b> פותחים את הקישור לאפליקציה בדפדפן כרום, ובוחרים ⋮ ← <b>הוספה למסך הבית</b>. מעכשיו האפליקציה נפתחת כמו כל אפליקציה אחרת, גם ללא אינטרנט.</p><p><b>בטלפון הראשון:</b> במסך הפתיחה בוחרים כמה אנשים אורזים (משתמש אחד או שני משתמשים), מקלידים את השמות ומציינים של מי הטלפון.</p><p><b>בטלפון השני:</b> במסך הפתיחה לוחצים על <b>📥 יש כבר רשימה בטלפון השני?</b> וטוענים את הקובץ שנשלח מהטלפון הראשון (ראו ״סנכרון בין שני הטלפונים״). כך שני הטלפונים מתחילים מאותה רשימה.</p></div></details><details><summary><span class="gi">📱</span><span>המסך הראשי</span></summary><div class="gb"><ul><li><b>האריחים בראש המסך</b> – אריח לכל אחד מכם ואריח לכולם יחד. בכל אריח מופיע מספר הפריטים שנותרו לארוז. הקשה על אריח מציגה רק את הפריטים של אותו אדם.</li><li><b>כרטיסי התיקים</b> (כשמוגדרים טרולי או תיק גב) – מספר הפריטים שנותרו לארוז בכל תיק. הקשה על כרטיס מציגה רק את התיק הזה, והקשה נוספת מחזירה לתצוגת כל התיקים.</li><li><b>סמל התיק ליד כל פריט</b> (🧳 מזוודה, <svg class="tro" viewBox="0 0 24 24" aria-hidden="true"><rect x="10" y="1.5" width="4" height="2" rx="1" fill="#d97706"/><rect x="11" y="2" width="2" height="5" fill="#d97706"/><rect x="5.5" y="6.5" width="13" height="13.5" rx="3.2" fill="#f59e0b"/><rect x="8.2" y="9" width="1.8" height="8.5" rx=".9" fill="#fff" opacity=".75"/><rect x="14" y="9" width="1.8" height="8.5" rx=".9" fill="#fff" opacity=".75"/><circle cx="8.6" cy="21.5" r="1.7" fill="#7c4a03"/><circle cx="15.4" cy="21.5" r="1.7" fill="#7c4a03"/></svg> טרולי, 🎒 תיק גב) – מופיע כשמוגדר טרולי או תיק גב, ונשאר גם אחרי שהפריט נארז. כך רואים בגלילה איפה כל פריט נמצא.</li><li><b>המתג ״לארוז | נארז ✓״</b> – מעבר בין מה שעדיין צריך לארוז לבין מה שכבר נארז.</li><li><b>השורה ״מציג:״</b> – מתארת בדיוק מה מוצג כעת, למשל: ״מציג: 12 לארוז במזוודה של דנה״.</li><li><b>הלחצן 🔍</b> – חיפוש לפי שם. <b>הלחצן ⋯</b> – מיון (לפי קטגוריה או לפי א–ת), בחירת תצוגה ובחירה מרובה.</li></ul></div></details><details><summary><span class="gi">➕</span><span>הוספת פריטים</span></summary><div class="gb"><p>מקלידים את שם הפריט בשדה <b>הוספת פריט</b> ולוחצים על מקש האישור במקלדת או על לחצן ההוספה. בזמן ההקלדה מופיעות אפשרויות נוספות:</p><ul><li><b>קטגוריה</b> – נקבעת אוטומטית לפי השם (למשל ״מטען״ ← אלקטרוניקה), ואפשר לשנות אותה.</li><li><b>כמות</b> – בעזרת הלחצנים + ו־−.</li><li><b>כבר ארוז</b> – לפריט שכבר נמצא בתיק.</li><li><b>למזוודה:</b> – של מי הפריט, או <b>שניהם</b> (נוצר פריט נפרד לכל אחד).</li><li><b>לתוך:</b> – באיזה תיק (מזוודה, טרולי או תיק גב), כשמוגדר יותר מתיק אחד.</li></ul><p class="gtip">💡 אם הפריט כבר קיים באותו תיק, תופיע אזהרה עם הלחצן <b>הסר</b>. אם פריט באותו שם הוסתר מהנסיעה, הוא פשוט יחזור לרשימה.</p></div></details><details><summary><span class="gi">✅</span><span>אריזה</span></summary><div class="gb"><p>הקשה על הריבוע שליד הפריט מסמנת אותו כארוז. השורה נשארת במקומה עד שמחליפים תצוגה, כדי שאפשר יהיה לתקן הקשה שגויה. הקשה נוספת מבטלת את הסימון.</p><p>כדי לראות מה כבר נארז, עוברים לתצוגה <b>נארז ✓</b>.</p></div></details><details><summary><span class="gi">✏️</span><span>עריכת פריט</span></summary><div class="gb"><p>הקשה על שם הפריט או על <b>⋯</b> שבשורה פותחת את חלון העריכה:</p><ul><li>שינוי השם, הקטגוריה והכמות.</li><li><b>של מי ובאיזה תיק</b> – העברה לאדם אחר או לתיק אחר מבטלת את הסימון ״ארוז״, כי צריך לארוז את הפריט במקומו החדש.</li><li><b>➕ להוסיף גם למזוודה של…</b> – יצירת עותק אצל האדם השני.</li><li><b>🙈 לא לנסיעה הזו</b> – הסתרת הפריט בלי למחוק אותו (פרטים בהמשך).</li><li><b>מחיקת הפריט</b> – מתבצעת לאחר אישור, ומיד לאחריה מופיע הלחצן <b>בטל</b>.</li></ul></div></details><details><summary><span class="gi">🎒</span><span>תיקים: טרולי ותיק גב</span></summary><div class="gb"><p>בהגדרות ☰ ← <b>🎒 תיקים</b> אפשר להוסיף לכל אחד טרולי, תיק גב או שניהם, או <b>טרולי אחד משותף לשניים</b>. את המזוודה הראשית אין צורך להגדיר.</p><ul><li>לאחר בחירת כרטיס של תיק, פריטים חדשים נכנסים לתוכו.</li><li>בטרולי המשותף: מהאריח של כולם רואים את כל תכולת הטרולי, ומהאריח של אדם מסוים רואים רק את הפריטים שלו.</li><li>בהסרת תיק שיש בו פריטים, האפליקציה תבקש אישור והפריטים יועברו למזוודה.</li></ul></div></details><details><summary><span class="gi">🔀</span><span>בחירה מרובה: העברה והסתרה</span></summary><div class="gb"><p><b>לחיצה ארוכה</b> על פריט (או ⋯ ← <b>בחירה מרובה</b>) פותחת מצב בחירה. מסמנים כמה פריטים, ואז אפשר:</p><ul><li><b>🔀 העברה</b> – לתיק אחר או לאדם אחר, למשל ארבעה פריטים מהמזוודה לטרולי. פריטים שכבר נארזו יסומנו כלא ארוזים.</li><li><b>🙈 לא לנסיעה הזו</b> – הסתרת הפריטים שנבחרו (רק פריטים שעדיין לא נארזו).</li><li><b>בחירת הכל</b> – בחירת כל מה שמוצג כעת. <b>ביטול</b> – יציאה ממצב הבחירה.</li></ul><p class="gtip">💡 את משך הלחיצה הארוכה אפשר לכוונן בהגדרות ☰, בין חצי שנייה לשנייה.</p></div></details><details><summary><span class="gi">🙈</span><span>לא לנסיעה הזו</span></summary><div class="gb"><p>אין צורך למחוק פריטים שלא נחוצים הפעם (למשל בגד ים בנסיעת חורף): מסתירים אותם, והם נשמרים לנסיעה הבאה.</p><p>הפריטים המוסתרים מופיעים בתחתית הרשימה, תחת <b>🙈 לא בנסיעה הזו</b>. משם אפשר להחזיר פריט אחד או את כולם.</p></div></details><details><summary><span class="gi">🔗</span><span>סנכרון אונליין</span></summary><div class="gb"><p>כששני הטלפונים מחוברים, כל שינוי מגיע לטלפון השני תוך שנייה, כל עוד האפליקציה פתוחה בו. כשאין קליטה הכל ממשיך לעבוד, והשינויים נשלחים כשהחיבור חוזר.</p><ol><li>בטלפון הראשון: ☰ ← <b>🔗 סנכרון אונליין</b> ← <b>יצירת קישור לשני הטלפונים</b>.</li><li>בטלפון השני, תוך 10 דקות: סורקים את קוד ה-QR במצלמה, או פותחים את הקישור שנשלח בוואטסאפ, ובוחרים של מי הטלפון.</li></ol><p>מצב החיבור מופיע ליד ☰: <b>✓ מסונכרן</b>, <b>⋯ מתחבר</b> או <b>⏸ לא מקוון</b>.</p><p class="gtip">💡 🔒 הרשימה מוצפנת בטלפון לפני שהיא נשלחת. קישור החיבור עובד פעם אחת בלבד ורק 10 דקות, ואחרי החיבור רק שני הטלפונים שלכם יכולים לגשת לרשימה – גם מי שימצא את הקישור אחר כך לא ייכנס. קובץ גיבוי מאפשר לחבר טלפון מחדש, אז שמרו אותו במקום פרטי.</p><ul><li><b>טלפון שאופס או טלפון חדש</b> – בטלפון שעדיין מחובר: ☰ ← <b>🔗 סנכרון אונליין</b> ← <b>חיבור טלפון חדש</b>, וסורקים את הקוד בטלפון החדש. הרשימה כולה חוזרת, והטלפון הישן מנותק אוטומטית. גם קובץ גיבוי מחבר אותו מחדש.</li><li><b>🔑 החלפת מפתח</b> – אם טלפון אבד או נגנב: רק הטלפון שלכם נשאר מחובר, ואת הטלפון השני מחברים מחדש בקישור חדש.</li><li><b>ניתוק הטלפון הזה</b> – הרשימה נשארת בטלפון, רק בלי עדכונים.</li></ul></div></details><details><summary><span class="gi">🔄</span><span>סנכרון בקובץ (בלי אינטרנט קבוע)</span></summary><div class="gb"><p>אין שרת: מעבירים את הרשימה באמצעות קובץ.</p><ol><li>בטלפון שבו נעשו השינויים: ☰ ← <b>📤 שליחת הרשימה לטלפון השני</b> ← בוחרים את השיחה בוואטסאפ.</li><li>בטלפון השני: שומרים את הקובץ מהוואטסאפ, ואז ☰ ← <b>📥 קבלת קובץ</b> ← בוחרים את הקובץ ← <b>מיזוג (מומלץ)</b>.</li><li>כדי ששני הטלפונים יהיו זהים, שולחים קובץ גם בכיוון ההפוך.</li></ol><p><b>מה קורה במיזוג:</b> פריטים חדשים נוספים, ולכל פרט (שם, כמות, תיק, ארוז וכדומה) נשמר השינוי האחרון שנעשה בו, בלי קשר לטלפון שבו נעשה. גם מחיקות עוברות. מיזוג לעולם אינו מוחק את הרשימה שבטלפון.</p><p class="gtip">💡 חשוב ששני הטלפונים יהיו באותה גרסה. מספר הגרסה מופיע בתחתית מסך ההגדרות.</p></div></details><details><summary><span class="gi">🙋</span><span>רק הפריטים שלי בטלפון הזה</span></summary><div class="gb"><p>בהגדרות ☰ ← <b>🙋 רק הפריטים שלי בטלפון הזה</b> – הטלפון מציג רק את הפריטים, האריח והתיקים שלך. הפריטים של האדם השני אינם נמחקים: הם רק אינם מוצגים, והסנכרון ממשיך כרגיל.</p><p>כשההגדרה פעילה, גם ״איפוס לנסיעה הבאה״ ו״מחיקת כל הפריטים״ חלים רק על הפריטים שלך. כדי לראות שוב את הפריטים של שניכם, מבטלים את הסימון.</p></div></details><details><summary><span class="gi">📝</span><span>ייבוא מ־Google Keep</span></summary><div class="gb"><p>באפליקציה Google Keep: פותחים את הפתק ← ⋮ ← <b>שליחה</b> ← <b>העתקה ללוח</b>. באפליקציה: ☰ ← <b>📝 ייבוא רשימה מ-Google Keep</b> ← מדביקים את הרשימה (או בוחרים קובץ txt).</p><ul><li>כל שורה היא פריט. ״3 חולצות״ או ״חולצה x3״ נקלטים ככמות.</li><li>בוחרים לאיזו מזוודה לייבא (או לשניהם) ולוחצים על <b>ייבוא</b>.</li><li>אפשר לדלג על שורת הכותרת של הפתק ועל פריטים שכבר קיימים, ולסמן כ״ארוז״ פריטים שסומנו ✓ ב־Keep.</li><li>הקטגוריה נקבעת אוטומטית לפי השם, ואפשר לתקן אותה אחר כך בחלון העריכה.</li></ul></div></details><details><summary><span class="gi">🖨️</span><span>הדפסה ושמירה כ־PDF</span></summary><div class="gb"><p>בוחרים בהגדרות ☰ ← <b>🖨️ הדפסת הרשימה</b>, ושם מציינים את מי להדפיס, אם להדפיס את כל הפריטים או רק את מה שלא נארז, ואת סדר הפריטים. במסך ההדפסה של הטלפון בוחרים מדפסת או <b>שמירה כ־PDF</b>.</p><p>כל מזוודה מודפסת בעמוד נפרד, והטרולי המשותף בעמוד משלו.</p></div></details><details><summary><span class="gi">🧳</span><span>איפוס לנסיעה הבאה</span></summary><div class="gb"><p>בבחירה בהגדרות ☰ ← <b>🔄 איפוס לנסיעה הבאה</b>, כל הפריטים חוזרים למצב ״לא ארוז״, והפריטים שהוסתרו חוזרים לרשימה. השיוך לאנשים ולתיקים נשמר. אפשר לבטל את האיפוס מיד לאחר מכן.</p></div></details><details><summary><span class="gi">💾</span><span>גיבוי, שחזור ומחיקה</span></summary><div class="gb"><ul><li><b>💾 שמירת גיבוי</b> – עותק של הרשימה נשמר בתיקיית ההורדות.</li><li><b>שחזור מגיבוי</b> – ☰ ← 📥 קבלת קובץ ← <b>שחזור מגיבוי (החלפת הכל)</b>. הפעולה מחליפה את כל הרשימה בתוכן הקובץ, ואפשר לבטל אותה מיד לאחר מכן. לסנכרון רגיל משתמשים תמיד ב<b>מיזוג</b>.</li><li><b>🗑 מחיקת כל הפריטים</b> – נמצאת באזור המסוכן. המחיקה עוברת לטלפון השני בסנכרון הבא.</li></ul></div></details><details><summary><span class="gi">⚙️</span><span>הגדרות נוספות</span></summary><div class="gb"><ul><li><b>👥 משתמשים</b> – שינוי שמות, מעבר בין משתמש אחד לשני משתמשים, וקביעה של מי הטלפון.</li><li><b>🌗 ערכת צבעים</b> – בהירה, כהה, או לפי השעה (יום / לילה).</li><li><b>👆 לחיצה ארוכה לבחירה מרובה</b> – כמה זמן צריך להחזיק את האצבע עד שנפתח מצב הבחירה.</li></ul></div></details><details><summary><span class="gi">❓</span><span>שאלות נפוצות</span></summary><div class="gb"><ul><li><b>פריט נעלם?</b> בדקו את התצוגה <b>נארז ✓</b>, את הרשימה <b>🙈 לא בנסיעה הזו</b> בתחתית המסך, וודאו שלא נבחר אריח או כרטיס תיק אחר. גם החיפוש 🔍 מציין אם הפריט נמצא בתיק אחר.</li><li><b>המספרים לא מסתדרים?</b> השורה ״מציג:״ מראה בדיוק מה נספר. סכום המספרים בכרטיסי התיקים של אדם שווה למספר שבאריח שלו.</li><li><b>אחרי מיזוג משהו לא התעדכן?</b> ודאו ששני הטלפונים באותה גרסה ושבחרתם בקובץ האחרון שנשלח.</li><li><b>משהו נמחק בטעות?</b> מיד לאחר כל פעולה מופיע הלחצן <b>בטל</b> בתחתית המסך.</li></ul></div></details></div>
+    <p class="sub">האפליקציה Packing היא רשימת אריזה לשני אנשים. כל אחד עובד בטלפון שלו, והרשימות מסונכרנות אונליין תוך שנייה, או באמצעות קובץ שנשלח בוואטסאפ. האפליקציה פועלת גם ללא חיבור לאינטרנט, והרשימה נשמרת בטלפון. בסנכרון אונליין השרת שומר רק עותק מוצפן שהוא לא יכול לקרוא.</p>
+    <div class="guide"><details><summary><span class="gi">🚀</span><span>התחלה</span></summary><div class="gb"><p><b>התקנה:</b> פותחים את הקישור לאפליקציה בדפדפן כרום, ובוחרים ⋮ ← <b>הוספה למסך הבית</b>. מעכשיו האפליקציה נפתחת כמו כל אפליקציה אחרת, גם ללא אינטרנט.</p><p><b>בטלפון הראשון:</b> במסך הפתיחה בוחרים כמה אנשים אורזים (משתמש אחד או שני משתמשים), מקלידים את השמות ומציינים של מי הטלפון.</p><p><b>בטלפון השני:</b> בטלפון הראשון בוחרים ☰ ← <b>🔗 סנכרון אונליין</b> ← <b>יצירת קישור לשני הטלפונים</b>, וסורקים את קוד ה-QR במצלמה של הטלפון השני (ראו ״סנכרון אונליין״). בלי אינטרנט: במסך הפתיחה של הטלפון השני לוחצים על <b>📥 יש כבר רשימה בטלפון השני?</b> וטוענים את הקובץ שנשלח מהטלפון הראשון (ראו ״סנכרון בקובץ״). כך שני הטלפונים מתחילים מאותה רשימה.</p></div></details><details><summary><span class="gi">📱</span><span>המסך הראשי</span></summary><div class="gb"><ul><li><b>האריחים בראש המסך</b> – אריח לכל אחד מכם ואריח לכולם יחד. בכל אריח מופיע מספר הפריטים שנותרו לארוז. הקשה על אריח מציגה רק את הפריטים של אותו אדם.</li><li><b>כרטיסי התיקים</b> (כשמוגדרים טרולי או תיק גב) – מספר הפריטים שנותרו לארוז בכל תיק. הקשה על כרטיס מציגה רק את התיק הזה, והקשה נוספת מחזירה לתצוגת כל התיקים.</li><li><b>סמל התיק ליד כל פריט</b> (🧳 מזוודה, <svg class="tro" viewBox="0 0 24 24" aria-hidden="true"><rect x="10" y="1.5" width="4" height="2" rx="1" fill="#d97706"/><rect x="11" y="2" width="2" height="5" fill="#d97706"/><rect x="5.5" y="6.5" width="13" height="13.5" rx="3.2" fill="#f59e0b"/><rect x="8.2" y="9" width="1.8" height="8.5" rx=".9" fill="#fff" opacity=".75"/><rect x="14" y="9" width="1.8" height="8.5" rx=".9" fill="#fff" opacity=".75"/><circle cx="8.6" cy="21.5" r="1.7" fill="#7c4a03"/><circle cx="15.4" cy="21.5" r="1.7" fill="#7c4a03"/></svg> טרולי, 🎒 תיק גב) – מופיע כשמוגדר טרולי או תיק גב, ונשאר גם אחרי שהפריט נארז. כך רואים בגלילה איפה כל פריט נמצא.</li><li><b>המתג ״לארוז | נארז ✓״</b> – מעבר בין מה שעדיין צריך לארוז לבין מה שכבר נארז.</li><li><b>השורה ״מציג:״</b> – מתארת בדיוק מה מוצג כעת, למשל: ״מציג: 12 לארוז במזוודה של דנה״.</li><li><b>הלחצן 🔍</b> – חיפוש לפי שם. <b>הלחצן ⋯</b> – מיון (לפי קטגוריה או לפי א–ת), בחירת תצוגה ובחירה מרובה.</li></ul></div></details><details><summary><span class="gi">➕</span><span>הוספת פריטים</span></summary><div class="gb"><p>מקלידים את שם הפריט בשדה <b>הוספת פריט</b> ולוחצים על מקש האישור במקלדת או על לחצן ההוספה. בזמן ההקלדה מופיעות אפשרויות נוספות:</p><ul><li><b>קטגוריה</b> – נקבעת אוטומטית לפי השם (למשל ״מטען״ ← אלקטרוניקה), ואפשר לשנות אותה.</li><li><b>כמות</b> – בעזרת הלחצנים + ו־−.</li><li><b>כבר ארוז</b> – לפריט שכבר נמצא בתיק.</li><li><b>למזוודה:</b> – של מי הפריט, או <b>שניהם</b> (נוצר פריט נפרד לכל אחד).</li><li><b>לתוך:</b> – באיזה תיק (מזוודה, טרולי או תיק גב), כשמוגדר יותר מתיק אחד.</li></ul><p class="gtip">💡 אם הפריט כבר קיים באותו תיק, תופיע אזהרה עם הלחצן <b>הסר</b>. אם פריט באותו שם הוסתר מהנסיעה, הוא פשוט יחזור לרשימה.</p></div></details><details><summary><span class="gi">✅</span><span>אריזה</span></summary><div class="gb"><p>הקשה על הריבוע שליד הפריט מסמנת אותו כארוז. השורה נשארת במקומה עד שמחליפים תצוגה, כדי שאפשר יהיה לתקן הקשה שגויה. הקשה נוספת מבטלת את הסימון.</p><p>כדי לראות מה כבר נארז, עוברים לתצוגה <b>נארז ✓</b>.</p></div></details><details><summary><span class="gi">✏️</span><span>עריכת פריט</span></summary><div class="gb"><p>הקשה על שם הפריט או על <b>⋯</b> שבשורה פותחת את חלון העריכה:</p><ul><li>שינוי השם, הקטגוריה והכמות.</li><li><b>של מי ובאיזה תיק</b> – העברה לאדם אחר או לתיק אחר מבטלת את הסימון ״ארוז״, כי צריך לארוז את הפריט במקומו החדש.</li><li><b>➕ להוסיף גם למזוודה של…</b> – יצירת עותק אצל האדם השני.</li><li><b>🙈 לא לנסיעה הזו</b> – הסתרת הפריט בלי למחוק אותו (פרטים בהמשך).</li><li><b>מחיקת הפריט</b> – מתבצעת לאחר אישור, ומיד לאחריה מופיע הלחצן <b>בטל</b>.</li></ul></div></details><details><summary><span class="gi">🎒</span><span>תיקים: טרולי ותיק גב</span></summary><div class="gb"><p>בהגדרות ☰ ← <b>🎒 תיקים</b> אפשר להוסיף לכל אחד טרולי, תיק גב או שניהם, או <b>טרולי אחד משותף לשניים</b>. את המזוודה הראשית אין צורך להגדיר.</p><ul><li>לאחר בחירת כרטיס של תיק, פריטים חדשים נכנסים לתוכו.</li><li>בטרולי המשותף: מהאריח של כולם רואים את כל תכולת הטרולי, ומהאריח של אדם מסוים רואים רק את הפריטים שלו.</li><li>בהסרת תיק שיש בו פריטים, האפליקציה תבקש אישור והפריטים יועברו למזוודה.</li></ul></div></details><details><summary><span class="gi">🔀</span><span>בחירה מרובה: העברה והסתרה</span></summary><div class="gb"><p><b>לחיצה ארוכה</b> על פריט (או ⋯ ← <b>בחירה מרובה</b>) פותחת מצב בחירה. מסמנים כמה פריטים, ואז אפשר:</p><ul><li><b>🔀 העברה</b> – לתיק אחר או לאדם אחר, למשל ארבעה פריטים מהמזוודה לטרולי. פריטים שכבר נארזו יסומנו כלא ארוזים.</li><li><b>🙈 לא לנסיעה הזו</b> – הסתרת הפריטים שנבחרו (רק פריטים שעדיין לא נארזו).</li><li><b>בחירת הכל</b> – בחירת כל מה שמוצג כעת. <b>ביטול</b> – יציאה ממצב הבחירה.</li></ul><p class="gtip">💡 את משך הלחיצה הארוכה אפשר לכוונן בהגדרות ☰, בין חצי שנייה לשנייה.</p></div></details><details><summary><span class="gi">🙈</span><span>לא לנסיעה הזו</span></summary><div class="gb"><p>אין צורך למחוק פריטים שלא נחוצים הפעם (למשל בגד ים בנסיעת חורף): מסתירים אותם, והם נשמרים לנסיעה הבאה.</p><p>הפריטים המוסתרים מופיעים בתחתית הרשימה, תחת <b>🙈 לא בנסיעה הזו</b>. משם אפשר להחזיר פריט אחד או את כולם.</p></div></details><details><summary><span class="gi">🔗</span><span>סנכרון אונליין</span></summary><div class="gb"><p>כששני הטלפונים מחוברים, כל שינוי מגיע לטלפון השני תוך שנייה, כל עוד האפליקציה פתוחה בו. טלפון שהאפליקציה סגורה בו מתעדכן ברגע שהיא נפתחת. כשאין קליטה הכל ממשיך לעבוד, והשינויים נשלחים כשהחיבור חוזר.</p><ol><li>בטלפון הראשון: ☰ ← <b>🔗 סנכרון אונליין</b> ← <b>יצירת קישור לשני הטלפונים</b>. מופיע קוד QR.</li><li>בטלפון השני, תוך 10 דקות: סורקים את הקוד במצלמה, או פותחים את הקישור שנשלח ב<b>📤 שליחת הקישור</b> (למשל בוואטסאפ), ובוחרים של מי הטלפון.</li><li>כשהטלפון השני מתחבר מופיעה ההודעה <b>✓ הטלפון השני חובר</b>, והפריטים של שני הטלפונים מתמזגים.</li></ol><p>מסך הקוד לא נסגר מנגיעה בטעות מחוץ לחלון – רק בלחצן <b>סגירה</b>, ב-✕ או בלחצן החזרה של הטלפון. כל עוד הקוד מוצג, המסך נשאר דלוק. אם המסך נסגר, הקוד עדיין בתוקף: פותחים שוב ☰ ← <b>🔗 סנכרון אונליין</b>.</p><p>מצב החיבור מופיע ליד ☰: <b>✓ מסונכרן</b>, <b>⋯ מתחבר</b> או <b>⏸ לא מקוון</b>. ברשת שחוסמת חיבור רציף (למשל Wi-Fi של מלון), האפליקציה בודקת עדכונים כל 3 שניות במקום.</p><p><b>אותו פריט שונה בשני הטלפונים?</b> כמו במיזוג קובץ: לכל פרט (שם, כמות, תיק, ארוז) נשמר השינוי האחרון.</p><p class="gtip">💡 🔒 <b>פרטיות:</b> הרשימה מוצפנת בטלפון לפני שהיא נשלחת, והמפתח נמצא רק בטלפונים ובקישור החיבור. השרת שומר רק עותק מוצפן אחד שהוא לא יכול לקרוא, ומוחק אותו אחרי 400 יום בלי שימוש. קישור החיבור עובד פעם אחת בלבד ורק 10 דקות, ואחרי החיבור רק שני הטלפונים שלכם יכולים לגשת לרשימה – גם מי שימצא את הקישור אחר כך לא ייכנס. קובץ גיבוי מאפשר לחבר טלפון מחדש, אז שמרו אותו במקום פרטי.</p><ul><li><b>טלפון שאופס או טלפון חדש</b> – בטלפון שעדיין מחובר: ☰ ← <b>🔗 סנכרון אונליין</b> ← <b>חיבור טלפון חדש</b>, וסורקים את הקוד בטלפון החדש. הרשימה כולה חוזרת, והטלפון הישן מנותק אוטומטית. גם קובץ גיבוי מחבר אותו מחדש.</li><li><b>🔑 החלפת מפתח</b> – אם טלפון אבד או נגנב: רק הטלפון שלכם נשאר מחובר, ואת הטלפון השני מחברים מחדש בקישור חדש.</li><li><b>ניתוק הטלפון הזה</b> – הרשימה נשארת בטלפון, רק בלי עדכונים, והשרת מפסיק לספור את הטלפון הזה.</li><li><b>📤 שליחה בקובץ</b> – ממשיכה לעבוד גם כשהסנכרון האונליין פעיל: לגיבוי, או כשאין אינטרנט.</li></ul></div></details><details><summary><span class="gi">🔄</span><span>סנכרון בקובץ (בלי אינטרנט קבוע)</span></summary><div class="gb"><p>בלי סנכרון אונליין, או כשאין אינטרנט, מעבירים את הרשימה בקובץ. זה עובד גם כשהסנכרון האונליין פעיל, למשל כגיבוי.</p><ol><li>בטלפון שבו נעשו השינויים: ☰ ← <b>📤 שליחת הרשימה לטלפון השני</b> ← בוחרים את השיחה בוואטסאפ.</li><li>בטלפון השני: שומרים את הקובץ מהוואטסאפ, ואז ☰ ← <b>📥 קבלת קובץ</b> ← בוחרים את הקובץ ← <b>מיזוג (מומלץ)</b>.</li><li>כדי ששני הטלפונים יהיו זהים, שולחים קובץ גם בכיוון ההפוך.</li></ol><p><b>מה קורה במיזוג:</b> פריטים חדשים נוספים, ולכל פרט (שם, כמות, תיק, ארוז וכדומה) נשמר השינוי האחרון שנעשה בו, בלי קשר לטלפון שבו נעשה. גם מחיקות עוברות. מיזוג לעולם אינו מוחק את הרשימה שבטלפון.</p><p class="gtip">💡 חשוב ששני הטלפונים יהיו באותה גרסה (ראו ״עדכוני גרסה״). מספר הגרסה מופיע בתחתית מסך ההגדרות.</p></div></details><details><summary><span class="gi">🙋</span><span>רק הפריטים שלי בטלפון הזה</span></summary><div class="gb"><p>בהגדרות ☰ ← <b>🙋 רק הפריטים שלי בטלפון הזה</b> – הטלפון מציג רק את הפריטים, האריח והתיקים שלך. הפריטים של האדם השני אינם נמחקים: הם רק אינם מוצגים, והסנכרון ממשיך כרגיל.</p><p>כשההגדרה פעילה, גם ״איפוס לנסיעה הבאה״ ו״מחיקת כל הפריטים״ חלים רק על הפריטים שלך. כדי לראות שוב את הפריטים של שניכם, מבטלים את הסימון.</p></div></details><details><summary><span class="gi">📝</span><span>ייבוא מ־Google Keep</span></summary><div class="gb"><p>באפליקציה Google Keep: פותחים את הפתק ← ⋮ ← <b>שליחה</b> ← <b>העתקה ללוח</b>. באפליקציה: ☰ ← <b>📝 ייבוא רשימה מ-Google Keep</b> ← מדביקים את הרשימה (או בוחרים קובץ txt).</p><ul><li>כל שורה היא פריט. ״3 חולצות״ או ״חולצה x3״ נקלטים ככמות.</li><li>בוחרים לאיזו מזוודה לייבא (או לשניהם) ולוחצים על <b>ייבוא</b>.</li><li>אפשר לדלג על שורת הכותרת של הפתק ועל פריטים שכבר קיימים, ולסמן כ״ארוז״ פריטים שסומנו ✓ ב־Keep.</li><li>הקטגוריה נקבעת אוטומטית לפי השם, ואפשר לתקן אותה אחר כך בחלון העריכה.</li></ul></div></details><details><summary><span class="gi">🖨️</span><span>הדפסה ושמירה כ־PDF</span></summary><div class="gb"><p>בוחרים בהגדרות ☰ ← <b>🖨️ הדפסת הרשימה</b>, ושם מציינים את מי להדפיס, אם להדפיס את כל הפריטים או רק את מה שלא נארז, ואת סדר הפריטים. במסך ההדפסה של הטלפון בוחרים מדפסת או <b>שמירה כ־PDF</b>.</p><p>כל מזוודה מודפסת בעמוד נפרד, והטרולי המשותף בעמוד משלו.</p></div></details><details><summary><span class="gi">🧳</span><span>איפוס לנסיעה הבאה</span></summary><div class="gb"><p>בבחירה בהגדרות ☰ ← <b>🔄 איפוס לנסיעה הבאה</b>, כל הפריטים חוזרים למצב ״לא ארוז״, והפריטים שהוסתרו חוזרים לרשימה. השיוך לאנשים ולתיקים נשמר. אפשר לבטל את האיפוס מיד לאחר מכן.</p></div></details><details><summary><span class="gi">💾</span><span>גיבוי, שחזור ומחיקה</span></summary><div class="gb"><ul><li><b>💾 שמירת גיבוי</b> – עותק של הרשימה נשמר בתיקיית ההורדות.</li><li><b>שחזור מגיבוי</b> – ☰ ← 📥 קבלת קובץ ← <b>שחזור מגיבוי (החלפת הכל)</b>. הפעולה מחליפה את כל הרשימה בתוכן הקובץ, ואפשר לבטל אותה מיד לאחר מכן. לסנכרון רגיל משתמשים תמיד ב<b>מיזוג</b>.</li><li><b>🗑 מחיקת כל הפריטים</b> – נמצאת באזור המסוכן. המחיקה עוברת לטלפון השני בסנכרון הבא.</li></ul></div></details><details><summary><span class="gi">⚙️</span><span>הגדרות נוספות</span></summary><div class="gb"><ul><li><b>👥 משתמשים</b> – שינוי שמות, מעבר בין משתמש אחד לשני משתמשים, וקביעה של מי הטלפון.</li><li><b>🌗 ערכת צבעים</b> – בהירה, כהה, או לפי השעה (יום / לילה).</li><li><b>👆 לחיצה ארוכה לבחירה מרובה</b> – כמה זמן צריך להחזיק את האצבע עד שנפתח מצב הבחירה.</li></ul></div></details><details><summary><span class="gi">🆕</span><span>עדכוני גרסה</span></summary><div class="gb"><p>כשיש גרסה חדשה, מופיע בתחתית המסך כרטיס <b>🔄 גרסה N זמינה</b>. האפליקציה בודקת כשהיא נפתחת, כשחוזרים אליה, וכל 10 דקות.</p><ul><li><b>✨ מה חדש</b> – מה השתנה בגרסה.</li><li><b>⬇️ התקן</b> – הרשימה נשמרת, והאפליקציה נפתחת מחדש בגרסה החדשה. שום דבר לא מתעדכן בלי הקשה.</li><li><b>אחר כך</b> – הכרטיס יחזור בפעם הבאה שהאפליקציה תיפתח.</li></ul><p class="gtip">💡 עדכנו את שני הטלפונים, כדי ששניהם יהיו באותה גרסה.</p></div></details><details><summary><span class="gi">❓</span><span>שאלות נפוצות</span></summary><div class="gb"><ul><li><b>פריט נעלם?</b> בדקו את התצוגה <b>נארז ✓</b>, את הרשימה <b>🙈 לא בנסיעה הזו</b> בתחתית המסך, וודאו שלא נבחר אריח או כרטיס תיק אחר. גם החיפוש 🔍 מציין אם הפריט נמצא בתיק אחר.</li><li><b>המספרים לא מסתדרים?</b> השורה ״מציג:״ מראה בדיוק מה נספר. סכום המספרים בכרטיסי התיקים של אדם שווה למספר שבאריח שלו.</li><li><b>אחרי מיזוג משהו לא התעדכן?</b> ודאו ששני הטלפונים באותה גרסה ושבחרתם בקובץ האחרון שנשלח.</li><li><b>משהו נמחק בטעות?</b> מיד לאחר כל פעולה מופיע הלחצן <b>בטל</b> בתחתית המסך.</li></ul></div></details></div>
     <div class="dfoot"><div class="row"><button class="btn" type="button" id="gClose">סגירה</button></div></div>
   </div>
 </dialog>
@@ -759,7 +792,7 @@ function mergeBags(a, b) {                              // each setting: the new
   for (const k of BAG_KEYS) if ((B.t[k] || 0) > (o.t[k] || 0)) { bagSet(o, k, bagGet(B, k)); o.t[k] = B.t[k]; }
   o.ts = Math.max(o.ts, B.ts); return o;
 }
-const APP_VERSION = '2.22', APP_DATE = '09.12.2026';   // shown at the bottom of settings — bump on every release
+const APP_VERSION = '3.0', APP_DATE = '30.12.2026';   // stamped by dev/build.py from whatsnew.json (MAJOR.MINOR, never by hand); the update check reads it
 const MAX_FILE = 5e6, MAX_ITEMS = 5000, MAX_FUTURE = 864e5 * 366;
 const ERR = Symbol('read-error');
 
@@ -1838,7 +1871,10 @@ function bind() {
   $('#pGo').addEventListener('click', doPrint);
   $('#pCancel').addEventListener('click', () => $('#printDlg').close());
   ['#gX', '#gClose'].forEach(id => $(id).addEventListener('click', () => $('#guideDlg').close()));
-  ['#syX', '#syClose'].forEach(id => $(id).addEventListener('click', () => $('#syncDlg').close()));
+  ['#nwX', '#nwClose'].forEach(id => $(id).addEventListener('click', () => $('#newsDlg').close()));
+  ['#syX', '#syClose'].forEach(id => $(id).addEventListener('click', () => Sync.closeDlg()));
+  $('#syncDlg').addEventListener('cancel', () => Sync.dlgCancel());       // Back / Esc
+  $('#syncDlg').addEventListener('close', () => Sync.dlgClosed());
   $('#syCreate').addEventListener('click', () => Sync.create());
   $('#syUrl').addEventListener('input', e => Sync.setServer(e.target.value.trim()));
   $('#syNew').addEventListener('click', () => Sync.create());
@@ -2330,10 +2366,14 @@ function paintTheme() {
    a room name and a password for the sync server, and the encryption key. The server keeps one encrypted
    copy of the list and a version number, and passes each new copy to the other phone at once.
    Merging is the same as with files: per field, the newer change wins. */
-const SYNC_URL = '';                       // the sync server, set once it is deployed (e.g. https://packing-sync.NAME.workers.dev)
+const SYNC_URL = 'https://packing-sync.nirco-mail.workers.dev';   // the sync server (repo packing-sync, Cloudflare)
 const KEY_RE = /^[A-Za-z0-9_-]{43}$/;
 let syncServer = '';                       // the address typed on this phone, when the app doesn't have one built in
-const server = () => goodSyncUrl(SYNC_URL) || goodSyncUrl(syncServer);
+/* the app itself runs on this computer (dev tests): a local test server, typed in the field or set in localStorage
+   'packingSyncServer', comes first. Everywhere else the built-in server is used. */
+const LOCAL_APP = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const localServer = () => { if (!LOCAL_APP) return ''; try { return goodSyncUrl(localStorage.getItem('packingSyncServer')) || goodSyncUrl(syncServer); } catch { return goodSyncUrl(syncServer); } };
+const server = () => localServer() || goodSyncUrl(SYNC_URL) || goodSyncUrl(syncServer);
 const b64u = {
   enc(buf) { const b = new Uint8Array(buf); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); },
   dec(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); const bin = atob(s + '==='.slice((s.length + 3) % 4)); const out = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out; }
@@ -2364,17 +2404,29 @@ const Sync = (() => {
   const on = () => !!state.sync && !store.readOnly;
   const serial = fn => { const p = chain.then(() => fn()); chain = p.catch(() => {}); return p; };   // remote updates and our sends, one at a time
 
-  async function keys() {
-    if (cryptFor === state.sync.key) return crypt;
-    const raw = b64u.dec(state.sync.key);
+  async function derive(key) {
+    const raw = b64u.dec(key);
     const h = async tag => new Uint8Array(await crypto.subtle.digest('SHA-256', new Uint8Array([...new TextEncoder().encode(tag), ...raw])));
-    crypt = {
+    return {
       room: b64u.enc(await h('packing-room|')).slice(0, 32),
       auth: b64u.enc(await h('packing-auth|')).slice(0, 43),
       aes: await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt'])
     };
-    cryptFor = state.sync.key;
+  }
+  async function keys() {
+    if (cryptFor === state.sync.key) return crypt;
+    const key = state.sync.key, c = await derive(key);
+    crypt = c; cryptFor = key;
     return crypt;
+  }
+  /* tell the server this phone no longer uses a list (best effort): its place is freed, and the last phone out deletes it */
+  async function leaveRoom(old) {
+    if (!old || !KEY_RE.test(old.key) || !goodSyncUrl(old.url)) return;
+    try {
+      const k = await derive(old.key);
+      await fetch(old.url + '/r/' + k.room, {method: 'POST', headers: {'content-type': 'application/json'}, cache: 'no-store', keepalive: true,
+        body: JSON.stringify({t: 'leave', dev: old.dev, sec: old.sec, auth: k.auth})});
+    } catch {}
   }
   const zip = (bytes, how) => new Response(new Blob([bytes]).stream().pipeThrough(how === 'in' ? new CompressionStream('gzip') : new DecompressionStream('gzip'))).arrayBuffer();
   async function seal(obj) {
@@ -2456,7 +2508,10 @@ const Sync = (() => {
     const r = joinInvite ? await send({t: 'join', invite: joinInvite}) : await send({t: 'hello', have: v});
     if (g !== gen) return;
     if (r.t === 'state') {
-      if (joinInvite) { joinInvite = ''; prevSync = null; save(); if (configured()) toast('✓ הטלפון חובר לרשימה המשותפת'); }
+      if (joinInvite) {
+        const was = prevSync; joinInvite = ''; prevSync = null; save(); if (configured()) toast('✓ הטלפון חובר לרשימה המשותפת');
+        if (was && was.key !== state.sync.key) leaveRoom(was);   // switched lists: the old one no longer counts this phone
+      }
       ready = true; if (r.n) phones = r.n;
       if (r.data) await apply(r.v, r.data, g);
       else { v = Math.max(v, r.v); lastOk = now(); if (r.v === 0) dirty = true; }   // an empty room gets our list
@@ -2518,6 +2573,7 @@ const Sync = (() => {
         if (m.t === 'state' && m.data) { if (m.n) phones = m.n; serial(() => apply(m.v, m.data, g)).catch(() => {}); }
         else if (m.t === 'retired') retired();
         else if (m.t === 'joined') joined(m.n);
+        else if (m.t === 'left') { if (m.n) phones = m.n; paint(); paintDlg(); }
         else if (m.t === 'error' && m.why === 'not-member') refused('member');
       };
       w.onclose = () => {
@@ -2595,9 +2651,9 @@ const Sync = (() => {
   function paintDlg() {
     const has = !!state.sync, isDead = dead();
     $('#syOff').hidden = has; $('#syOn').hidden = !has;
-    $('#syNoServer').hidden = !!goodSyncUrl(SYNC_URL); $('#syCreate').disabled = !server();
+    $('#syNoServer').hidden = !!goodSyncUrl(SYNC_URL) && !LOCAL_APP; $('#syCreate').disabled = !server();
     if (!$('#syUrl').value && syncServer) $('#syUrl').value = syncServer;
-    if (!has) return;
+    if (!has) { wakeSync(); return; }
     $('#syStat').textContent = statusLine();
     $('#syStat').className = 'systat ' + (status === 'live' || status === 'poll' ? 'ok' : isDead ? 'bad' : '');
     $('#syPair').hidden = isDead; $('#syRotate').hidden = isDead; $('#syNew').hidden = !isDead;
@@ -2612,8 +2668,33 @@ const Sync = (() => {
         $('#syQr').dataset.link = link;
       }
     }
+    wakeSync();
   }
-  function openDlg() { paintDlg(); $('#syncDlg').showModal(); }
+  function openDlg() { closeWhy = ''; paintDlg(); $('#syncDlg').showModal(); wakeSync(); }
+
+  /* ----- the QR screen: a tap outside never closes it (only its own buttons, or Back), and the screen stays on
+     while the code is shown, so the other phone has time to scan it */
+  let wake = null, closeWhy = '';
+  const qrShown = () => $('#syncDlg').open && !!invite && !dead() && !document.hidden;
+  async function wakeOn() {
+    if (wake || !navigator.wakeLock || !qrShown()) return;
+    try {
+      const w = await navigator.wakeLock.request('screen');
+      wake = w; w.addEventListener('release', () => { if (wake === w) wake = null; });
+      if (!qrShown()) wakeOff();
+    } catch { wake = null; }
+  }
+  function wakeOff() { const w = wake; wake = null; if (w) { try { w.release(); } catch {} } }
+  function wakeSync() { if (qrShown()) wakeOn(); else wakeOff(); }
+  function closeDlg() { closeWhy = 'button'; $('#syncDlg').close(); }
+  function dlgCancel() { if (!closeWhy) closeWhy = 'back'; }
+  function dlgClosed() {
+    const hadQr = !!invite && !dead();
+    wakeOff();
+    if (hadQr && closeWhy !== 'button')
+      toast(`🔗 מסך הקוד נסגר (${closeWhy === 'back' ? 'נלחץ חזרה' : 'נפתח מסך אחר'}). הקוד עדיין בתוקף: ☰ ← סנכרון אונליין`, '', null, 6000);
+    closeWhy = '';
+  }
   function menuInfo() {
     if (!state.sync) return server() ? 'לא מחובר · שני הטלפונים מתעדכנים תוך שנייה' : 'לא מחובר · צריך להגדיר שרת סנכרון';
     return statusLine().split(' — ')[0];
@@ -2640,7 +2721,9 @@ const Sync = (() => {
   }
   async function disconnect() {
     if (!await confirmBox('לנתק את הטלפון הזה?', 'הרשימה נשארת בטלפון, אבל לא תתעדכן יותר מהטלפון השני ולא תשלח אליו שינויים. כדי לחזור צריך קישור חדש מהטלפון השני.', 'ניתוק')) return;
+    const old = state.sync, wasDead = dead();
     stop(); state.sync = null; status = 'off'; v = 0; invite = null; phones = 0; save(); paint(); paintDlg();
+    if (!wasDead) leaveRoom(old);
   }
   async function share() {
     if (!invite) return;
@@ -2679,7 +2762,7 @@ const Sync = (() => {
   return {
     start() { if (on()) { if (!ws && !ready) connect(); } else paint(); },
     changed() { if (!on() || applying) return; dirty = true; paint(); if (ready) schedulePush(); },
-    visible() { if (!on()) return; if (document.hidden) { clearTimeout(pollT); return; }
+    visible() { wakeSync(); if (!on()) return; if (document.hidden) { clearTimeout(pollT); return; }
       if (dead()) return;
       if (httpMode) { const g = gen; clearTimeout(pollT); poll(g); return; }
       if (!ws || ws.readyState > 1) { retry = 0; connect(); return; }
@@ -2688,10 +2771,173 @@ const Sync = (() => {
     online() { if (on()) { retry = 0; connect(); } },
     offline() { if (on() && status !== 'retired') setStatus('offline'); },
     setServer(u) { syncServer = goodSyncUrl(u); store.set('syncUrl', syncServer); paintDlg(); return !!syncServer; },
-    fromLink, openDlg, create, rotate, disconnect, share, copy, paint, menuInfo, invite: makeInvite,
-    _debug: () => ({status, why, v, dirty, ready, httpMode, phones, invite: !!invite, room: crypt && crypt.room})
+    fromLink, openDlg, closeDlg, dlgCancel, dlgClosed, create, rotate, disconnect, share, copy, paint, menuInfo, invite: makeInvite,
+    _debug: () => ({status, why, v, dirty, ready, httpMode, phones, invite: !!invite, room: crypt && crypt.room, wake: !!wake})
   };
 })();
+
+/* ---------- updates (v3.0) ----------
+   The hosted app looks for a newer upload when it opens, every time you come back to it, and every 10 minutes while it
+   stays open: index.html is fetched past every cache (and past the service worker) and its APP_VERSION is compared with
+   the running one (MAJOR.MINOR, part by part: 3.10 is newer than 3.9). A newer version shows a card at the bottom:
+   🔄 גרסה N זמינה, the first line of its notes, ✨ מה חדש (the notes of every version after the running one, newest
+   first, from whatsnew.json), ⬇️ התקן (saves, then reloads into the new version) and אחר כך (hidden for that version
+   until the app is opened again). Nothing reloads without a tap. With a dialog open, something typed in the add field
+   or items being picked, התקן warns once; a second tap installs anyway.
+   Loop guard: at most two install tries per version per session; if the old page still comes back, the card stays
+   away until the next open. After an install the new version says "עודכן לגרסה N ✓" once (with ✨ מה חדש).
+   Off the web (file://) the check is off. Offline, errors, same or older version: nothing happens. */
+const verParts = v => { const m = /^(\d{1,4})\.(\d{1,4})$/.exec(String(v || '')); return m ? [+m[1], +m[2]] : null; };
+const verCmp = (a, b) => { const x = verParts(a), y = verParts(b); return !x || !y ? NaN : (x[0] - y[0]) || (x[1] - y[1]); };
+const verInHtml = h => { const m = /const APP_VERSION = '(\d{1,4}\.\d{1,4})'/.exec(String(h || '')); return m ? m[1] : ''; };
+const Upd = (() => {
+  const EVERY = 10 * 60 * 1000, K_TRY = 'packing-updTry', K_TRIES = 'packing-updTries', K_HIDE = 'packing-updHide', K_LAST = 'packing-lastRunVersion';
+  const ss = {
+    get(k) { try { return sessionStorage.getItem(k); } catch { return null; } },
+    set(k, v) { try { sessionStorage.setItem(k, String(v)); return sessionStorage.getItem(k) === String(v); } catch { return false; } },
+    del(k) { try { sessionStorage.removeItem(k); } catch {} }
+  };
+  let inFlight = false, target = '', notes = null;
+  const enabled = () => /^https?:$/.test(location.protocol) && !!verParts(APP_VERSION) && typeof fetch === 'function';
+  const hiddenFor = v => { const h = ss.get(K_HIDE); return !!verParts(h) && verCmp(h, v) >= 0; };
+  const tries = v => { const m = /^(\d+\.\d+):(\d+)$/.exec(ss.get(K_TRIES) || ''); return m && m[1] === v ? +m[2] : 0; };
+  const fmtDate = d => /^\d{4}-\d{2}-\d{2}$/.test(d || '') ? ` · ${d.slice(8, 10)}.${d.slice(5, 7)}.${d.slice(0, 4)}` : '';
+  const notesHtml = list => list.map(x => `<div class="upd-v"><b>גרסה ${esc(x.v)}${fmtDate(x.date)}</b><ul>${x.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>`).join('');
+
+  // why installing right now could lose something ('' = safe)
+  function busy() {
+    if (anyDialogOpen()) return 'dialog';
+    if (ui.sel) return 'select';
+    if ($('#addName').value.trim()) return 'typing';
+    const a = document.activeElement;
+    if (a && a !== document.body && a.matches && a.matches('input:not([type=button]):not([type=checkbox]):not([type=radio]):not([type=file]), textarea, select')) return 'focus';
+    return '';
+  }
+  async function reload(v) {
+    if (!store.readOnly) { try { await save(); } catch {} }
+    if (store.failed) { toast('⚠️ השמירה בטלפון נכשלה, אז האפליקציה לא עודכנה. שמרו גיבוי בהגדרות.', '', null, 8000); return false; }
+    if (!ss.set(K_TRY, v)) return false;                              // no sessionStorage: no loop guard, so no reload
+    const n = tries(v) + 1;
+    ss.set(K_TRIES, v + ':' + n);
+    // the query also asks the web cache for a fresh copy; a second try adds a unique part, in case a cache kept the first
+    location.replace(location.pathname + '?v=' + v + (n > 1 ? '&r=' + Date.now().toString(36) : ''));
+    return true;
+  }
+  // the release notes (whatsnew.json next to index.html): versions after `from` up to `to`, newest first; null when unavailable
+  async function fetchNotes(from, to) {
+    try {
+      const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 10000);
+      const res = await fetch('whatsnew.json?t=' + Date.now(), {cache: 'no-store', credentials: 'same-origin', signal: ctl.signal});
+      clearTimeout(tm);
+      if (!res.ok) return null;
+      const d = await res.json();
+      const list = (d && Array.isArray(d.versions) ? d.versions : [])
+        .filter(x => x && verParts(x.v) && (!from || verCmp(x.v, from) > 0) && verCmp(x.v, to) <= 0 && Array.isArray(x.notes))
+        .map(x => ({v: x.v, date: typeof x.date === 'string' ? x.date : '', notes: x.notes.filter(n => typeof n === 'string' && n.trim()).slice(0, 12)}))
+        .filter(x => x.notes.length)
+        .sort((a, b) => verCmp(b.v, a.v));
+      return list.length ? list : null;
+    } catch { return null; }
+  }
+  function hide() { const p = $('#updPrompt'); if (p) p.classList.remove('show'); document.body.classList.remove('upd-on'); }
+  function size() { const p = $('#updPrompt'); if (p && p.classList.contains('show')) document.body.style.setProperty('--upd-h', Math.round(p.getBoundingClientRect().height) + 'px'); }
+  function show(v, list) {
+    target = v;
+    if (hiddenFor(v)) return;
+    let p = $('#updPrompt');
+    if (!p) {
+      p = document.createElement('div'); p.id = 'updPrompt';
+      p.setAttribute('role', 'region'); p.setAttribute('aria-labelledby', 'updT'); p.setAttribute('aria-live', 'polite');
+      p.innerHTML = '<div class="uh"><span class="uic" aria-hidden="true">🔄</span><div class="utx"><b class="utt" id="updT"></b><span class="usub" id="updSub"></span></div></div>' +
+        '<div class="unotes" id="updNotes" hidden></div>' +
+        '<div class="uacts"><button type="button" class="ugo" id="updGo">⬇️ התקן</button>' +
+        '<button type="button" class="umore" id="updMore" aria-expanded="false" aria-controls="updNotes">✨ מה חדש</button>' +
+        '<button type="button" class="ulater" id="updLater">אחר כך</button></div>';
+      document.body.appendChild(p);
+      $('#updLater').onclick = () => { ss.set(K_HIDE, target); hide(); };
+      $('#updMore').onclick = () => {
+        const box = $('#updNotes'), b = $('#updMore');
+        box.hidden = !box.hidden; b.setAttribute('aria-expanded', String(!box.hidden));
+        $('#updSub').hidden = !box.hidden;                                  // the list repeats the first line
+        b.textContent = box.hidden ? '✨ מה חדש' : '✨ הסתר';
+        size();
+      };
+      $('#updGo').onclick = async () => {
+        const go = $('#updGo');
+        if (busy() && !p.dataset.sure) {                                   // something open or typed: say so once
+          p.dataset.sure = '1'; go.textContent = '⬇️ התקן בכל זאת'; go.classList.add('sure');
+          toast('יש כאן משהו פתוח או שלא נשמר. סיימו אותו קודם, או הקישו שוב כדי להתקין בכל זאת.', '', null, 6000);
+          return;
+        }
+        go.disabled = true;
+        if (!await reload(target)) go.disabled = false;
+      };
+      if (window.ResizeObserver) new ResizeObserver(size).observe(p);
+    }
+    const changed = p.dataset.v !== v;
+    p.dataset.v = v;
+    $('#updT').textContent = `גרסה ${v} זמינה`;
+    $('#updSub').textContent = (list && list[0] && list[0].notes[0]) || 'גרסה חדשה של האפליקציה מוכנה להתקנה.';
+    $('#updNotes').innerHTML = list ? notesHtml(list) : '';
+    $('#updMore').hidden = !list;
+    if (changed) {
+      $('#updNotes').hidden = true; $('#updSub').hidden = false; $('#updMore').setAttribute('aria-expanded', 'false'); $('#updMore').textContent = '✨ מה חדש';
+      delete p.dataset.sure; const go = $('#updGo'); go.textContent = '⬇️ התקן'; go.classList.remove('sure'); go.disabled = false;
+    }
+    p.classList.add('show'); document.body.classList.add('upd-on');
+    size();
+  }
+  async function check() {
+    if (!enabled() || inFlight || navigator.onLine === false) return;
+    inFlight = true;
+    let server = '';
+    try {
+      const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 15000);
+      const res = await fetch(location.pathname + '?upd=' + Date.now(), {cache: 'no-store', credentials: 'same-origin', signal: ctl.signal});
+      clearTimeout(tm);
+      if (res.ok) server = verInHtml(await res.text());
+    } catch { server = ''; }                                              // offline, timeout, server error: try again later
+    try {
+      if (!(verCmp(server, APP_VERSION) > 0)) return;                    // same, older or unreadable: nothing to do
+      if (hiddenFor(server)) return;                                     // "אחר כך" for this version, this session
+      if (tries(server) >= 2) return;                                    // loop guard: tried twice, the old page still came back
+      if (!notes || notes.upTo !== server) notes = {upTo: server, list: await fetchNotes(APP_VERSION, server)};
+      show(server, notes.list);
+    } finally { inFlight = false; }
+  }
+  // the first start of a version that was just installed: "עודכן לגרסה N ✓" once (with ✨ מה חדש)
+  function justUpdated() {
+    let last = '';
+    try { last = localStorage.getItem(K_LAST) || ''; localStorage.setItem(K_LAST, APP_VERSION); } catch { return; }
+    const was = verParts(last) ? last : configured() ? '2.22' : '';     // 2.22 kept no record; a new phone has nothing to compare
+    if (!was || !(verCmp(was, APP_VERSION) < 0)) return;
+    setTimeout(() => {
+      if (!/^https?:$/.test(location.protocol)) { toast(`עודכן לגרסה ${APP_VERSION} ✓`); return; }
+      toast(`עודכן לגרסה ${APP_VERSION} ✓`, '✨ מה חדש', async () => {
+        const list = await fetchNotes(was, APP_VERSION);
+        if (!list) { toast('לא ניתן לטעון את רשימת החידושים כרגע'); return; }
+        $('#nwBody').innerHTML = notesHtml(list);
+        $('#newsDlg').showModal();
+      }, 7000);
+    }, 900);
+  }
+  function init() {
+    // back from an update reload: tidy the address, forget the try once it worked
+    if (/[?&](v|r|upd)=/.test(location.search)) {
+      try { const u = new URL(location.href); ['v', 'r', 'upd'].forEach(k => u.searchParams.delete(k)); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch {}
+    }
+    const t = ss.get(K_TRY);
+    if (verParts(t) && verCmp(t, APP_VERSION) <= 0) { ss.del(K_TRY); ss.del(K_TRIES); }
+    justUpdated();
+    if (!enabled()) return;
+    setTimeout(check, 2000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+    setInterval(() => { if (!document.hidden) check(); }, EVERY);
+  }
+  return {init, check, busy, fetchNotes};
+})();
+/* dev tests only: the app's insides, when it runs on this computer (localhost / 127.0.0.1); never on the web */
+if (LOCAL_APP) window.__packing = {get state() { return state; }, Sync, Upd, commit, save, verCmp, verInHtml};
 
 /* ---------- init ---------- */
 async function init() {
@@ -2725,6 +2971,7 @@ async function init() {
   $('#addCat').value = ui.cat;
 
   bind(); render();
+  Upd.init();                                    // also when the list can't be read: a newer version may fix that
   if (store.readOnly) { $('#addName').disabled = true; $('#search').disabled = true; return; }
   if (/SamsungBrowser/i.test(navigator.userAgent)) {
     $('#list').insertAdjacentHTML('beforebegin', `<div class="wrap"><div class="fatal" style="color:var(--warn);border-color:var(--warn)">זה דפדפן סמסונג — לרשימה כאן אין קשר לאפליקציה שהותקנה מ-Chrome.<br>פתחו את הקישור ב-Chrome והוסיפו למסך הבית משם.</div></div>`);
